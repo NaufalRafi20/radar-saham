@@ -273,6 +273,10 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
 .sheet { background: var(--surface); width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
 .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 8px; }
 .sheet h3 { margin: 0; padding: 4px 18px 10px; font-size: 16px; font-weight: 800; }
+.tokbox { padding: 0 18px 8px; display: grid; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+.tokbox p, .tokbox ol { margin: 0; } .tokbox ol { padding-left: 20px; display: grid; gap: 4px; }
+.tokbox a { color: var(--accent, var(--up)); word-break: break-all; }
+.tokbox input { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px; width: 100%; color: inherit; font: inherit; }
 .sheet .grp { padding: 10px 18px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .opt { width: 100%; border: 0; background: transparent; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; text-align: left; font-size: 14px; font-weight: 600; }
 .opt:hover { background: var(--surface-2); }
@@ -368,11 +372,13 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
       </div>
       <div class="card">
         <h2>Pembaruan data otomatis</h2>
-        <p class="muted">Data di halaman ini diperbarui otomatis oleh GitHub Actions setiap hari bursa pukul 16.40 WIB dari Yahoo Finance: harian 2 tahun, mingguan 10 tahun, 1 jam 1 tahun, dan 15 menit 60 hari. Bila halaman dibuka sebelum pembaruan selesai, ketuk <b>Muat ulang data</b>.</p>
+        <p class="muted">Data diperbarui otomatis oleh GitHub Actions setiap hari bursa pukul 16.40 WIB dari Yahoo Finance: harian 2 tahun, mingguan 10 tahun, 1 jam 1 tahun, dan 15 menit 60 hari.</p>
         <ol class="steps">
-          <li>Jadwal bisa dijalankan manual dari repositori GitHub: tab <b>Actions</b> → <b>Perbarui data Radar Saham</b> → <b>Run workflow</b>. Saat bursa masih buka, sinyal harian memakai penutupan hari bursa sebelumnya.</li>
+          <li>Tombol <b>muat ulang</b> (ikon panah melingkar) menjalankan pembaruan saat itu juga, lalu memuat hasilnya otomatis dalam ±2–3 menit. Pertama kali dipakai di sebuah perangkat, halaman meminta token GitHub Anda (izin <i>Actions: Read and write</i> untuk repositori ini saja); token disimpan di peramban perangkat itu saja.</li>
+          <li>Saat bursa masih buka, sinyal harian memakai penutupan hari bursa sebelumnya; grafik 1 jam dan 15 menit memuat pergerakan sampai saat pembaruan.</li>
           <li>Anda juga bisa memuat <code>data.json</code> sendiri lewat tombol <b>Muat data.json / CSV</b>, atau CSV dari menu <i>Export chart data</i> TradingView (grafik harian).</li>
         </ol>
+        <div class="btnrow"><button class="btn" type="button" id="btnGhToken">Ganti atau hapus token GitHub</button></div>
       </div>
       <div class="card">
         <h2>Parameter deteksi</h2>
@@ -436,6 +442,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
 
+<script>window.RADAR_GH = { repo: 'NaufalRafi20/radar-saham', workflow: 'update.yml', ref: 'main' };</script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* ===== Mesin screener: EMA, RSI (Wilder), pivot, divergensi, sentuhan EMA ===== */
@@ -1328,9 +1335,9 @@ function rowHTML(r) {
   </button>`;
 }
 let toastTimer = null;
-function toast(text) {
+function toast(text, ms = 2200) {
   $('toastRoot').innerHTML = `<div class="toast" role="status">${esc(text)}</div>`;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toastRoot').innerHTML = ''; }, 2200);
+  clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => { $('toastRoot').innerHTML = ''; }, ms);
 }
 function openSheet(title, groups, current, onPick) {
   const root = $('sheetRoot');
@@ -2051,7 +2058,7 @@ try { matchMedia('(min-width: 960px)').addEventListener('change', () => render()
 
 /* ===== Mulai ===== */
 let reloading = false;
-async function reloadData() {
+async function reloadData(afterUpdate = false) {
   if (reloading) return;
   reloading = true;
   const btns = [$('btnReload'), $('btnReload2')];
@@ -2068,7 +2075,7 @@ async function reloadData() {
     detailKey = '';
     render();
     const now = fmtDate(state.maxDate);
-    toast(state.maxDate && before && state.maxDate > before ? `Data diperbarui s.d. ${now}` : `Belum ada data baru di halaman (masih s.d. ${now}). Data pasar baru masuk setelah pengisian data dijalankan.`);
+    toast(afterUpdate ? `Data sudah diperbarui. Sinyal harian memakai penutupan ${now}; grafik intraday sampai pengambilan terakhir.` : state.maxDate && before && state.maxDate > before ? `Data diperbarui s.d. ${now}` : `Belum ada data baru di halaman (masih s.d. ${now}). Data pasar baru masuk setelah pengisian data dijalankan.`, afterUpdate ? 5000 : 2200);
   } catch (e) {
     toast(e.message === 'nofile' ? 'Tidak ada data.json di situs ini. Muat berkas lewat menu Data.' : 'Gagal memuat ulang data. Periksa koneksi lalu coba lagi.');
   } finally {
@@ -2076,8 +2083,90 @@ async function reloadData() {
     btns.forEach(b => { b.disabled = false; b.classList.remove('busy'); });
   }
 }
-$('btnReload').addEventListener('click', reloadData);
-$('btnReload2').addEventListener('click', reloadData);
+/* ===== Tombol muat ulang di GitHub Pages: jalankan pembaruan data (GitHub Actions) lalu muat hasilnya ===== */
+const GH = window.RADAR_GH || null;
+const ghTok = {
+  get() { try { return localStorage.getItem('radar.ghToken') || ''; } catch { return ''; } },
+  set(v) { try { v ? localStorage.setItem('radar.ghToken', v) : localStorage.removeItem('radar.ghToken'); } catch {} }
+};
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const ghApi = (path, opt = {}) => fetch(`https://api.github.com/repos/${GH.repo}${path}`, { ...opt, cache: 'no-store',
+  headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + ghTok.get(), 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+function askToken() {
+  return new Promise(resolve => {
+    const root = $('sheetRoot');
+    root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Token GitHub"><div class="grab"></div><h3>Izinkan tombol ini memperbarui data</h3>
+      <div class="tokbox">
+        <p>Tombol muat ulang akan menjalankan pembaruan data di GitHub. Untuk itu perlu token GitHub milik Anda, cukup sekali di perangkat ini. Token hanya disimpan di peramban ini, tidak dikirim ke mana pun selain GitHub.</p>
+        <ol>
+          <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+          <li><i>Repository access</i>: <b>Only select repositories</b> → <b>${esc(GH.repo.split('/')[1])}</b></li>
+          <li><i>Permissions</i> → <i>Repository permissions</i> → <b>Actions: Read and write</b></li>
+          <li>Klik <b>Generate token</b>, salin, lalu tempel di bawah.</li>
+        </ol>
+        <input type="password" id="tokIn" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+        <div class="btnrow"><button class="btn primary" type="button" id="tokOk">Simpan dan perbarui</button><button class="btn" type="button" id="tokNo">Batal</button></div>
+      </div></div></div>`;
+    const done = (v) => { root.innerHTML = ''; resolve(v); };
+    $('tokOk').onclick = () => { const v = $('tokIn').value.trim(); if (v) { ghTok.set(v); done(v); } else $('tokIn').focus(); };
+    $('tokNo').onclick = () => done('');
+    $('scrim').onclick = (e) => { if (e.target.id === 'scrim') done(''); };
+    setTimeout(() => $('tokIn').focus(), 50);
+  });
+}
+async function updateAndReload() {
+  if (!GH) return reloadData();
+  if (reloading) return;
+  if (!ghTok.get() && !(await askToken())) return;
+  reloading = true;
+  const btns = [$('btnReload'), $('btnReload2')];
+  btns.forEach(b => { b.disabled = true; b.classList.add('busy'); });
+  const t0 = Date.now(), mmss = () => { const s2 = Math.round((Date.now() - t0) / 1000); return `${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')}`; };
+  let ok = false;
+  try {
+    const bad = (r) => r.status === 401 || r.status === 403 || r.status === 404;
+    let r = await ghApi('/actions/runs?per_page=5');
+    if (bad(r)) throw new Error('token');
+    let run = ((await r.json()).workflow_runs || []).find(x => x.status !== 'completed');
+    if (!run) {
+      r = await ghApi(`/actions/workflows/${GH.workflow}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: GH.ref || 'main' }) });
+      if (bad(r)) throw new Error('token');
+      if (!r.ok) throw new Error('dispatch');
+      for (let k = 0; k < 20 && !run; k++) {
+        toast(`Memulai pembaruan data di GitHub… ${mmss()}`, 0);
+        await wait(3000);
+        const j = await (await ghApi('/actions/runs?event=workflow_dispatch&per_page=5')).json();
+        run = (j.workflow_runs || []).find(x => new Date(x.created_at).getTime() >= t0 - 30000);
+      }
+      if (!run) throw new Error('norun');
+    }
+    for (;;) {
+      toast(`Mengambil data terbaru dari Yahoo Finance… ${mmss()} (biasanya 2–3 menit)`, 0);
+      await wait(8000);
+      const x = await (await ghApi('/actions/runs/' + run.id)).json();
+      if (x.status === 'completed') { if (x.conclusion !== 'success') throw new Error('runfail'); break; }
+      if (Date.now() - t0 > 20 * 60e3) throw new Error('timeout');
+    }
+    // Tunggu GitHub Pages menyajikan data.json yang baru
+    const before = state.siteData?.d?.generated || null;
+    for (let k = 0; k < 24; k++) {
+      toast(`Menerbitkan data baru… ${mmss()}`, 0);
+      try { const j = await (await fetch('data.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (j.generated && j.generated !== before) break; } catch {}
+      await wait(5000);
+    }
+    ok = true;
+  } catch (e) {
+    if (e.message === 'token') ghTok.set('');
+    toast({ token: 'Token GitHub ditolak atau kedaluwarsa. Ketuk muat ulang lagi untuk memasukkan token baru.', dispatch: 'GitHub menolak permintaan pembaruan. Coba lagi sebentar lagi.', norun: 'Pembaruan tidak terlihat dimulai di GitHub. Coba lagi sebentar lagi.', runfail: 'Pembaruan data di GitHub gagal. Lihat tab Actions di repositori untuk rinciannya.', timeout: 'Pembaruan terlalu lama. Data akan termuat otomatis saat halaman dibuka lagi.' }[e.message] || 'Gagal menghubungi GitHub. Periksa koneksi lalu coba lagi.', 6000);
+  } finally {
+    reloading = false;
+    btns.forEach(b => { b.disabled = false; b.classList.remove('busy'); });
+  }
+  if (ok) await reloadData(true);
+}
+$('btnReload').addEventListener('click', GH ? updateAndReload : reloadData);
+$('btnReload2').addEventListener('click', GH ? updateAndReload : reloadData);
+if (GH && $('btnGhToken')) $('btnGhToken').addEventListener('click', async () => { ghTok.set(''); const v = await askToken(); toast(v ? 'Token tersimpan di perangkat ini.' : 'Token dihapus dari perangkat ini.'); });
 
 async function boot() {
   fillParams();
