@@ -188,16 +188,19 @@ const Engine = (() => {
     emaLen: 200, rsiLen: 10,
     tol: 1.5, touchWindow: 3, lookback: 20, approachPct: 3, nearPct: 3,
     pivL: 5, pivR: 2, minGap: 5, maxGap: 60, recency: 10, minRsiDiff: 1, provisional: true,
-    faLen: 10, faMa: 20,
+    macdFast: 12, macdSlow: 26, macdSig: 9,
     przAge: 20, przTol: 3, przMaxWidth: 15
   };
 
-  // Frequency Analyzer (FA): rata-rata lot per transaksi = volume (lot) / frekuensi.
-  // FA naik berarti tiap transaksi makin besar: pola akumulasi oleh pemain besar.
-  function freqAnalyzer(s) {
-    if (!s.fq) return null;
-    const vol = s.iv || s.v;
-    return s.fq.map((f, i) => f > 0 && vol[i] != null && vol[i] > 0 ? vol[i] / 100 / f : null);
+  // MACD: EMA cepat − EMA lambat, garis sinyal = EMA dari MACD, histogram = MACD − sinyal
+  function macd(c, fast, slow, sig) {
+    const ef = ema(c, fast), es = ema(c, slow);
+    const m = c.map((_, i) => ef[i] != null && es[i] != null ? ef[i] - es[i] : null);
+    const first = m.findIndex((v) => v != null);
+    const sg = new Array(c.length).fill(null);
+    if (first >= 0) { const e2 = ema(m.slice(first), sig); for (let i = 0; i < e2.length; i++) sg[first + i] = e2[i]; }
+    const h = m.map((v, i) => v != null && sg[i] != null ? v - sg[i] : null);
+    return { m, s: sg, h };
   }
   // Perubahan tren (%) sepanjang jendela dari regresi linear, relatif terhadap rata-ratanya
   function trendPct(a, from, to) {
@@ -420,22 +423,20 @@ const Engine = (() => {
       for (let j = last - 20; j < last; j++) sv += s.v[j] || 0;
       if (sv > 0 && s.v[last] > 0) volRatio = s.v[last] / (sv / 20);
     }
-    // Frequency Analyzer: tren FA dan harga (jendela faLen bar)
-    const fa = freqAnalyzer(s);
-    let lotPerTrade = null, faChg = null, pxChg = null;
-    if (fa) {
-      lotPerTrade = fa[last];
-      const from = Math.max(0, last - p.faLen + 1);
-      faChg = trendPct(fa, from, last);
-      pxChg = trendPct(c, from, last);
+    // MACD: nilai terakhir dan persilangan terakhir garis MACD dengan garis sinyal
+    const md = macd(c, p.macdFast, p.macdSlow, p.macdSig);
+    let macdCross = null;
+    for (let i = last; i > 0 && i > last - 60; i--) {
+      if (md.h[i] == null || md.h[i - 1] == null) break;
+      if ((md.h[i] > 0) !== (md.h[i - 1] > 0)) { macdCross = { up: md.h[i] > 0, age: last - i }; break; }
     }
     const prz = s.o ? przArea(s, p) : null;
     const idea = prz ? tradeIdea(s, prz, div) : null;
     return {
       close: c[last], rsi: r[last], date: s.t[last], bars: c.length, volRatio,
-      lotPerTrade, faChg, pxChg, idea, prz,
+      macd: md.m[last], macdSig: md.s[last], macdHist: md.h[last], macdCross, idea, prz,
       ...st, div, confluence, score: Math.round(score * 10) / 10,
-      series: { e, r, fa }
+      series: { e, r, md }
     };
   }
 
@@ -495,6 +496,6 @@ const Engine = (() => {
     return { generated: new Date().toISOString(), source: 'Data contoh sintetis', demo: true, series: S };
   }
 
-  return { ema, rsi, pivotLows, pivotHighs, findDivergence, findBearDivergence, emaState, analyze, freqAnalyzer, trendPct, computeHarmonics, zigzag, harmMatch, HARM, DEFAULTS, demoDataset };
+  return { ema, rsi, pivotLows, pivotHighs, findDivergence, findBearDivergence, emaState, analyze, macd, trendPct, computeHarmonics, zigzag, harmMatch, HARM, DEFAULTS, demoDataset };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

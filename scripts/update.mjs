@@ -1,4 +1,4 @@
-// Radar Saham: ambil data harga (Yahoo Finance) dan frekuensi transaksi (BEI), lalu bangun situs di folder site/.
+// Radar Saham: ambil data harga (Yahoo Finance) dan profil sektor emiten (BEI), lalu bangun situs di folder site/.
 // Dijalankan oleh GitHub Actions tiap hari bursa; bisa juga manual: node scripts/update.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -119,30 +119,12 @@ const finalDays = tradeDays.filter((d) => d < todayWIB || (d === todayWIB && clo
 const CUTOFF = finalDays[finalDays.length - 1];
 log('Candle harian final terakhir:', CUTOFF, closed ? '(bursa sudah tutup)' : '(bursa belum tutup, candle hari ini diabaikan)');
 
-// ---------- Frekuensi BEI: lengkapi riwayat 125 hari ----------
-const H = JSON.parse(fs.readFileSync(P('state', 'freq_hist.json')));
-const map = {};
-H.dates.forEach((d, i) => { const m = {}; H.codes.forEach((c, k) => { if (H.F[i][k] != null) m[c] = [H.F[i][k], H.V[i][k]]; }); map[d] = m; });
-const need = finalDays.map((d) => d.replace(/-/g, '')).filter((d) => d > H.dates[H.dates.length - 1] && !map[d]);
-let added = 0;
-for (const d of need) {
-  const j = await idx(`/primary/TradingSummary/GetStockSummary?length=9999&start=0&date=${d}`);
-  if (!j || !Array.isArray(j.data) || !j.data.length) { log('Frekuensi BEI', d, 'tidak tersedia'); break; }
-  const m = {}; for (const x of j.data) m[x.StockCode] = [x.Frequency || 0, Math.round((x.Volume || 0) / 100)];
-  map[d] = m; added++; await sleep(3500);
-}
-const dates = Object.keys(map).sort().slice(-125);
-const codes = [...new Set(dates.flatMap((d) => Object.keys(map[d])))].sort();
-const NH = { dates, codes, F: dates.map((d) => codes.map((c) => map[d][c] ? map[d][c][0] : null)), V: dates.map((d) => codes.map((c) => map[d][c] ? map[d][c][1] : null)) };
-fs.writeFileSync(P('state', 'freq_hist.json'), JSON.stringify(NH));
-log('Frekuensi BEI: +' + added, 'hari, terakhir', dates[dates.length - 1]);
-
 // ---------- Bangun situs ----------
 fs.rmSync(P('site'), { recursive: true, force: true });
 execFileSync('node', [P('scripts', 'build_all.js'), P('work', 'yahoo.json.gz'), P('work', 'bei.json'), P('site'), P('work', 'names.json')],
-  { stdio: 'inherit', env: { ...process.env, CUTOFF, FREQ: P('state', 'freq_hist.json') } });
+  { stdio: 'inherit', env: { ...process.env, CUTOFF } });
 fs.copyFileSync(P('index.html'), P('site', 'index.html'));
 // Catatan pembaruan: juga menjaga jadwal GitHub Actions tetap aktif (jadwal dimatikan bila repositori 60 hari tanpa commit)
-fs.writeFileSync(P('state', 'last_update.json'), JSON.stringify({ waktu: new Date().toISOString(), candleTerakhir: CUTOFF, frekuensiTerakhir: dates[dates.length - 1], yahooGagal: Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length])) }, null, 1));
+fs.writeFileSync(P('state', 'last_update.json'), JSON.stringify({ waktu: new Date().toISOString(), candleTerakhir: CUTOFF, yahooGagal: Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length])) }, null, 1));
 fs.writeFileSync(P('site', '.nojekyll'), '');
 log('Selesai.');

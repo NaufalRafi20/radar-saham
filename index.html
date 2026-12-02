@@ -17,7 +17,7 @@
   --accent: #0E9F6E; --accent-ink: #077A54; --accent-soft: #DDF4EA;
   --up: #0E9F6E; --up-soft: #DDF4EA; --down: #E0393E; --down-soft: #FCE4E4;
   --warn: #B26B00; --warn-soft: #FDF0D8; --hidden: #6247D6; --hidden-soft: #ECE8FC; --hbear: #C2185B; --hbear-soft: #FBE3EE; --ema: #F07B1E; --ema-soft: #FDEBDC;
-  --fa: #0F8B8D; --fa-ma: #3D4A44; --prz: #B8860B;
+  --macd: #2F6FE4; --macd-sig: #E8710A; --prz: #B8860B;
   --rsi: #2F6FE4; --shadow: 0 1px 2px rgba(18,26,22,.06), 0 6px 20px rgba(18,26,22,.05);
   --f: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --tabbar-h: 62px;
@@ -27,7 +27,7 @@
   --accent: #2BC48A; --accent-ink: #5FDDAA; --accent-soft: #11291F;
   --up: #2BC48A; --up-soft: #11291F; --down: #FF5C61; --down-soft: #351618;
   --warn: #F2B24C; --warn-soft: #33260D; --hidden: #A592FF; --hidden-soft: #221C40; --hbear: #FF6FA5; --hbear-soft: #3A1426; --ema: #FF9440; --ema-soft: #3A2312;
-  --fa: #3CC6C8; --fa-ma: #C9D3CE; --prz: #E8C150;
+  --macd: #6FA0FF; --macd-sig: #FFA24D; --prz: #E8C150;
   --rsi: #6FA0FF; --shadow: none;
   color-scheme: dark;
 } }
@@ -36,7 +36,7 @@
   --accent: #2BC48A; --accent-ink: #5FDDAA; --accent-soft: #11291F;
   --up: #2BC48A; --up-soft: #11291F; --down: #FF5C61; --down-soft: #351618;
   --warn: #F2B24C; --warn-soft: #33260D; --hidden: #A592FF; --hidden-soft: #221C40; --hbear: #FF6FA5; --hbear-soft: #3A1426; --ema: #FF9440; --ema-soft: #3A2312;
-  --fa: #3CC6C8; --fa-ma: #C9D3CE; --prz: #E8C150;
+  --macd: #6FA0FF; --macd-sig: #FFA24D; --prz: #E8C150;
   --rsi: #6FA0FF; --shadow: none;
   color-scheme: dark;
 }
@@ -214,7 +214,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 #cPrice { height: 280px; }
 #cRsi { height: 120px; }
-#cFa { height: 110px; }
+#cMacd { height: 110px; }
 .flab { font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 2px 0; border-top: 1px solid var(--surface-2); }
 .cfail { padding: 28px 10px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
 .sect h3 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
@@ -368,7 +368,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
       </div>
       <div class="card">
         <h2>Pembaruan data otomatis</h2>
-        <p class="muted">Data di halaman ini diperbarui otomatis oleh GitHub Actions setiap hari bursa pukul 16.40 WIB: harga dari Yahoo Finance (harian 2 tahun, mingguan 10 tahun, 1 jam 1 tahun, 15 menit 60 hari) dan frekuensi transaksi dari Bursa Efek Indonesia. Bila halaman dibuka sebelum pembaruan selesai, ketuk <b>Muat ulang data</b>.</p>
+        <p class="muted">Data di halaman ini diperbarui otomatis oleh GitHub Actions setiap hari bursa pukul 16.40 WIB dari Yahoo Finance: harian 2 tahun, mingguan 10 tahun, 1 jam 1 tahun, dan 15 menit 60 hari. Bila halaman dibuka sebelum pembaruan selesai, ketuk <b>Muat ulang data</b>.</p>
         <ol class="steps">
           <li>Jadwal bisa dijalankan manual dari repositori GitHub: tab <b>Actions</b> → <b>Perbarui data Radar Saham</b> → <b>Run workflow</b>. Saat bursa masih buka, sinyal harian memakai penutupan hari bursa sebelumnya.</li>
           <li>Anda juga bisa memuat <code>data.json</code> sendiri lewat tombol <b>Muat data.json / CSV</b>, atau CSV dari menu <i>Export chart data</i> TradingView (grafik harian).</li>
@@ -389,9 +389,10 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
           <h4>PRZ Area &amp; Trade idea</h4>
           <label class="pf"><span>PRZ Area: usia titik D maks. (bar)</span><input type="number" id="p_przAge" min="1" max="60" step="1"></label>
           <label class="pf"><span>PRZ Area: toleransi pantulan keluar (%)</span><input type="number" id="p_przTol" min="0" max="10" step="0.5"></label>
-          <h4>Frequency Analyzer</h4>
-          <label class="pf"><span>Jendela tren FA dan harga (hari)</span><input type="number" id="p_faLen" min="5" max="40" step="1"></label>
-          <label class="pf"><span>Rata-rata FA di grafik (hari)</span><input type="number" id="p_faMa" min="2" max="60" step="1"></label>
+          <h4>MACD</h4>
+          <label class="pf"><span>EMA cepat</span><input type="number" id="p_macdFast" min="2" max="50" step="1"></label>
+          <label class="pf"><span>EMA lambat</span><input type="number" id="p_macdSlow" min="5" max="100" step="1"></label>
+          <label class="pf"><span>Garis sinyal</span><input type="number" id="p_macdSig" min="2" max="50" step="1"></label>
           <h4>Divergensi</h4>
           <label class="pf"><span>Pivot: bar kiri</span><input type="number" id="p_pivL" min="1" max="15" step="1"></label>
           <label class="pf"><span>Pivot: bar kanan</span><input type="number" id="p_pivR" min="1" max="15" step="1"></label>
@@ -627,16 +628,19 @@ const Engine = (() => {
     emaLen: 200, rsiLen: 10,
     tol: 1.5, touchWindow: 3, lookback: 20, approachPct: 3, nearPct: 3,
     pivL: 5, pivR: 2, minGap: 5, maxGap: 60, recency: 10, minRsiDiff: 1, provisional: true,
-    faLen: 10, faMa: 20,
+    macdFast: 12, macdSlow: 26, macdSig: 9,
     przAge: 20, przTol: 3, przMaxWidth: 15
   };
 
-  // Frequency Analyzer (FA): rata-rata lot per transaksi = volume (lot) / frekuensi.
-  // FA naik berarti tiap transaksi makin besar: pola akumulasi oleh pemain besar.
-  function freqAnalyzer(s) {
-    if (!s.fq) return null;
-    const vol = s.iv || s.v;
-    return s.fq.map((f, i) => f > 0 && vol[i] != null && vol[i] > 0 ? vol[i] / 100 / f : null);
+  // MACD: EMA cepat − EMA lambat, garis sinyal = EMA dari MACD, histogram = MACD − sinyal
+  function macd(c, fast, slow, sig) {
+    const ef = ema(c, fast), es = ema(c, slow);
+    const m = c.map((_, i) => ef[i] != null && es[i] != null ? ef[i] - es[i] : null);
+    const first = m.findIndex((v) => v != null);
+    const sg = new Array(c.length).fill(null);
+    if (first >= 0) { const e2 = ema(m.slice(first), sig); for (let i = 0; i < e2.length; i++) sg[first + i] = e2[i]; }
+    const h = m.map((v, i) => v != null && sg[i] != null ? v - sg[i] : null);
+    return { m, s: sg, h };
   }
   // Perubahan tren (%) sepanjang jendela dari regresi linear, relatif terhadap rata-ratanya
   function trendPct(a, from, to) {
@@ -859,22 +863,20 @@ const Engine = (() => {
       for (let j = last - 20; j < last; j++) sv += s.v[j] || 0;
       if (sv > 0 && s.v[last] > 0) volRatio = s.v[last] / (sv / 20);
     }
-    // Frequency Analyzer: tren FA dan harga (jendela faLen bar)
-    const fa = freqAnalyzer(s);
-    let lotPerTrade = null, faChg = null, pxChg = null;
-    if (fa) {
-      lotPerTrade = fa[last];
-      const from = Math.max(0, last - p.faLen + 1);
-      faChg = trendPct(fa, from, last);
-      pxChg = trendPct(c, from, last);
+    // MACD: nilai terakhir dan persilangan terakhir garis MACD dengan garis sinyal
+    const md = macd(c, p.macdFast, p.macdSlow, p.macdSig);
+    let macdCross = null;
+    for (let i = last; i > 0 && i > last - 60; i--) {
+      if (md.h[i] == null || md.h[i - 1] == null) break;
+      if ((md.h[i] > 0) !== (md.h[i - 1] > 0)) { macdCross = { up: md.h[i] > 0, age: last - i }; break; }
     }
     const prz = s.o ? przArea(s, p) : null;
     const idea = prz ? tradeIdea(s, prz, div) : null;
     return {
       close: c[last], rsi: r[last], date: s.t[last], bars: c.length, volRatio,
-      lotPerTrade, faChg, pxChg, idea, prz,
+      macd: md.m[last], macdSig: md.s[last], macdHist: md.h[last], macdCross, idea, prz,
       ...st, div, confluence, score: Math.round(score * 10) / 10,
-      series: { e, r, fa }
+      series: { e, r, md }
     };
   }
 
@@ -934,7 +936,7 @@ const Engine = (() => {
     return { generated: new Date().toISOString(), source: 'Data contoh sintetis', demo: true, series: S };
   }
 
-  return { ema, rsi, pivotLows, pivotHighs, findDivergence, findBearDivergence, emaState, analyze, freqAnalyzer, trendPct, computeHarmonics, zigzag, harmMatch, HARM, DEFAULTS, demoDataset };
+  return { ema, rsi, pivotLows, pivotHighs, findDivergence, findBearDivergence, emaState, analyze, macd, trendPct, computeHarmonics, zigzag, harmMatch, HARM, DEFAULTS, demoDataset };
 })();
 
 
@@ -1095,7 +1097,7 @@ async function idbSet(key, val) { try { const db = await idb(); await new Promis
 /* ===== Status aplikasi ===== */
 const state = {
   data: null, origin: '', results: [], byT: {}, maxDate: null,
-  params: (() => { const q = Object.assign({}, Engine.DEFAULTS, LS.get('scr.params') || {}); for (const k of ['hfMin', 'lvMax', 'faRise', 'ideaAge', 'ideaMinAge', 'ideaStopAtr', 'ideaHdiv', 'ideaRR1', 'ideaRR2', 'ideaRsiOs', 'ideaMinVal']) delete q[k]; return q; })(),
+  params: (() => { const q = Object.assign({}, Engine.DEFAULTS, LS.get('scr.params') || {}); for (const k of ['faLen', 'faMa', 'hfMin', 'lvMax', 'faRise', 'ideaAge', 'ideaMinAge', 'ideaStopAtr', 'ideaHdiv', 'ideaRR1', 'ideaRR2', 'ideaRsiOs', 'ideaMinVal']) delete q[k]; return q; })(),
   signal: 'idea', universe: LS.get('scr.universe') || 'all', q: '',
   sort: LS.get('scr.sort') || 'score', tab: 'sinyal', selected: null, detailOpen: false,
   listLimit: 150, tf: LS.get('scr.tf') || '1d', divType: LS.get('scr.divType') || 'any', showFVG: LS.get('scr.fvg') !== false, showHarm: LS.get('scr.harm') !== false, watch: LS.get('scr.watch') || [], msg: null
@@ -1214,14 +1216,14 @@ async function setData(d, origin, persist) {
 }
 
 /* ===== Penyaringan ===== */
-const paramsAreDefault = () => Object.keys(Engine.DEFAULTS).every(k => k === 'faMa' || state.params[k] === Engine.DEFAULTS[k]);
+const paramsAreDefault = () => Object.keys(Engine.DEFAULTS).every(k => k === 'macdFast' || k === 'macdSlow' || k === 'macdSig' || state.params[k] === Engine.DEFAULTS[k]);
 function expandResult(t, x) {
   const div = {};
   for (const k of ['regular', 'hidden', 'bear', 'hbear']) if (x.dv && x.dv[k] != null) div[k] = { type: k, confirmed: !!x.dv[k] };
   return { ticker: t, close: x.c, chg: x.ch, chgAbs: x.ca, date: x.d, bars: x.b, status: x.s, dist: x.di, distAbs: x.di == null ? null : Math.abs(x.di),
     ema: x.e, slope: x.sl, rsi: x.r, volRatio: x.v, score: x.sc ?? -1, idea: x.id ? { name: x.id.n, score: x.id.sc, entry: x.id.en, stop: x.id.sl, t1: x.id.t1, t2: x.id.t2, rr1: x.id.r1, rr2: x.id.r2, lo: x.id.lo, hi: x.id.hi, dDate: x.id.dd, why: x.id.w || [], riskPct: x.id.rp } : null,
     prz: x.pz ? { name: x.pz.n, bull: !!x.pz.b, lo: x.pz.lo, hi: x.pz.hi, dDate: x.pz.dd, pos: x.pz.ps, stop: x.pz.sl, t1: x.pz.t1, t2: x.pz.t2 } : null,
-    faChg: x.fc ?? null, pxChg: x.pc ?? null, lotPerTrade: x.lp ?? null, touchAge: x.ta ?? null, div };
+    touchAge: x.ta ?? null, div };
 }
 let fullLoading = false;
 async function ensureAllDaily() {
@@ -1298,7 +1300,8 @@ function visibleRows() {
 
 /* ===== Komponen ===== */
 function subtitle(t) { return META && META[t] ? [META[t].n, ...groupsOf(t)].filter(Boolean).join(' · ') : ([...groupsOf(t), sectorLabel(t)].filter(Boolean).join(' · ') || '–'); }
-const IDEA_WHY = { ema: 'PRZ bertemu EMA200', trend: 'harga di atas EMA200', div: 'bullish divergence RSI', hdiv: 'hidden bullish divergence RSI', os: 'RSI jenuh jual di D lalu berbalik naik', conf: 'candle terakhir menguat', fa: 'Frequency Analyzer naik', bounce: 'pantulan di bawah EMA200 (EMA200 di atas target 1)' };
+const fmtMacd = (v) => (Math.abs(v) >= 100 ? nf1 : new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(v);
+const IDEA_WHY = { ema: 'PRZ bertemu EMA200', trend: 'harga di atas EMA200', div: 'bullish divergence RSI', hdiv: 'hidden bullish divergence RSI', os: 'RSI jenuh jual di D lalu berbalik naik', conf: 'candle terakhir menguat', bounce: 'pantulan di bawah EMA200 (EMA200 di atas target 1)' };
 const ideaWhy = (w) => { const t = (w || []).map(k => IDEA_WHY[k]).filter(Boolean).join(', '); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 function badges(r) {
   const out = [];
@@ -1434,7 +1437,7 @@ function renderPanduan() {
     ['Hidden bearish', `High pivot terakhir lebih rendah, tetapi RSI(${p.rsiLen}) lebih tinggi. Tanda kelanjutan tren turun; pantulan cenderung dijual.`],
     ['PRZ Area', `Saham yang harga penutupan terakhirnya sedang berada di dalam PRZ (Potential Reversal Zone) pola harmonik, atau baru memantul keluar paling jauh ${p.przTol}% ke arah pembalikan, dengan titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, dan pola belum batal. PRZ bullish (hijau) adalah zona potensi pembalikan naik; PRZ bearish (merah) zona potensi pembalikan turun. Urutan bawaan: PRZ bullish lebih dulu, yang harganya paling dekat dengan batas bawah PRZ di atas. Saham di PRZ bullish yang juga punya bullish atau hidden bullish divergence otomatis masuk Trade idea.`],
     ['Trade idea beli', `Dua syarat: (1) harga berada di PRZ bullish, sama dengan daftar PRZ Area (di dalam PRZ atau baru memantul ≤ ${p.przTol}%, titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, pola belum batal); (2) ada bullish divergence atau hidden bullish divergence RSI(${p.rsiLen}) yang aktif (pivot terakhir ≤ ${p.recency} bar). Skor 0–100 lebih tinggi bila ada bullish divergence reguler, keduanya sekaligus, pivotnya sudah terkonfirmasi, dan harga makin dekat batas bawah PRZ. Rencana di halaman saham: masuk di harga terakhir, stop di level batal pola (5% XA di bawah PRZ), target 1 = 0,382 AD, target 2 = 0,618 AD. Alat bantu analisis teknikal, bukan rekomendasi investasi.`],
-    ['Frequency Analyzer (FA)', `Rata-rata lot per transaksi: volume (lot) ÷ frekuensi transaksi harian BEI. FA yang naik berarti tiap transaksi makin besar, pola yang lazim saat pemain besar mengakumulasi. Di grafik tampil sebagai histogram (batang terang = di atas rata-rata ${p.faMa} hari) dengan garis rata-ratanya. Tren FA dan tren harga ${p.faLen} hari dihitung dengan regresi linear; FA yang naik menambah skor trade idea. Data frekuensi hanya harian, jadi FA tampil di grafik harian dan mingguan saja.`],
+    ['MACD', `Panel di bawah RSI: garis MACD = EMA(${p.macdFast}) − EMA(${p.macdSlow}) harga penutupan, garis sinyal = EMA(${p.macdSig}) dari MACD, dan histogram = MACD − sinyal. Batang hijau berarti MACD di atas sinyal (momentum naik), merah di bawah sinyal; warna pekat saat histogram membesar, pudar saat mengecil. Persilangan MACD ke atas sinyal (golden cross) dan ke bawah (death cross) dicatat di statistik saham. Tersedia di semua timeframe. Hanya pelengkap visual, tidak ikut skor sinyal.`],
     ['Pivot', `Low terendah dibanding ${p.pivL} bar di kiri dan ${p.pivR} bar di kanan. Jarak antarpivot ${p.minGap}–${p.maxGap} bar, pivot terakhir ≤ ${p.recency} bar lalu, dan tidak ada low atau RSI di antaranya yang memotong garis divergensi. Tanda * berarti pivot sementara.`],
     ['Fair Value Gap (FVG)', 'Celah harga dari pola tiga candle: low candle ketiga di atas high candle pertama (FVG bullish, hijau) atau high candle ketiga di bawah low candle pertama (FVG bearish, merah). Grafik hanya menampilkan FVG yang belum tertutup, maksimal 4 per arah yang paling dekat dengan harga terakhir. Zona memendek saat terisi sebagian dan hilang setelah tertutup penuh. Celah lebih kecil dari ambang timeframe diabaikan (W 0,5% · D 0,3% · 4H 0,2% · 1H 0,15% · 15m 0,1%). Hanya pelengkap visual, tidak ikut skor sinyal.'],
     ['Harmonic pattern & PRZ', 'Tombol Harmonic menggambar pola XABCD di grafik: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, dan Cypher (bullish hijau, bearish merah), lengkap dengan rasio Fibonacci tiap kaki. Titik X, A, B, C, D diambil dari zigzag high/low pada tiga skala (2,5×, 4×, dan 6× rata-rata rentang candle). PRZ (Potential Reversal Zone, kotak emas) adalah irisan retracement XA (misalnya 0,786 untuk Gartley, 0,886 Bat, 1,27 Butterfly, 1,618 Crab) dan proyeksi kaki BC; untuk Cypher, 0,786 dari XC. Ditampilkan maksimal satu pola yang sedang menuju PRZ (titik C dalam 40 bar terakhir, kotak memanjang ke kanan) dan dua pola selesai dalam 100 bar terakhir, beserta level batal (di kartu Rincian sinyal). Hanya pelengkap visual, tidak ikut skor sinyal.'],
@@ -1525,20 +1528,6 @@ function to4h(s) {
   }
   return out;
 }
-// Frekuensi & volume BEI mingguan = jumlah harian; minggu yang datanya tidak lengkap dikosongkan
-function weeklyFQ(sw, sd) {
-  if (!sd.fq) return;
-  const agg = new Map();
-  for (let i = 0; i < sd.t.length; i++) {
-    const d = new Date(sd.t[i] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-    const k = d.toISOString().slice(0, 10);
-    const a = agg.get(k) || { f: 0, v: 0, ok: true };
-    if (sd.fq[i] == null || sd.iv == null || sd.iv[i] == null) a.ok = false; else { a.f += sd.fq[i]; a.v += sd.iv[i]; }
-    agg.set(k, a);
-  }
-  sw.fq = sw.t.map(k => { const a = agg.get(k); return a && a.ok ? a.f : null; });
-  sw.iv = sw.t.map(k => { const a = agg.get(k); return a && a.ok ? a.v : null; });
-}
 async function getTF(t, k) {
   if (k === '1d') { if (state.data.series[t]) return state.data.series[t]; if (!state.data.summary) return null; await loadBucket('1d', bucketOf(t)); return state.data.series[t] || null; }
   if (state.data.summary) { const src = TF_BY[k].src || k; const key0 = src + ':' + t; if (!tfCache.has(key0)) await loadBucket(src, bucketOf(t)); const base = tfCache.get(key0); if (!base) return null; if (k === '4h') { if (!tfCache.has('4h:' + t)) tfCache.set('4h:' + t, to4h(base)); return tfCache.get('4h:' + t); } return base; }
@@ -1619,11 +1608,8 @@ async function renderTF() {
       area.innerHTML = `<div class="cfail">Data ${esc(tf.name)} untuk ${esc(t)} belum tersedia di sumber data ini. ${state.data.demo ? 'Data contoh hanya punya timeframe harian.' : ''}</div>`;
       return;
     }
-    if (tf.k === '1wk' && !s.fq) { const sd = await getTF(t, '1d'); if (token !== tfToken) return; if (sd) weeklyFQ(s, sd); }
     r = analyzeAny(s);
   }
-  const faOk = !!(s.fq && s.fq.some(x => x != null));
-  const faUnit = tf.k === '1wk' ? 'minggu' : 'hari';
   const divNames = [r.div?.regular && 'bullish divergence', r.div?.hidden && 'hidden bullish'].filter(Boolean).join(' dan ');
   const tfTxt = `timeframe ${tf.name}`;
   let call;
@@ -1638,15 +1624,14 @@ async function renderTF() {
   if (r.status !== 'nodata' && bearNames) call += `<div class="callout warn">${icon('info')}<div><b>Waspada · ${esc(tf.label)}</b>Terdeteksi ${bearNames} pada ${tfTxt}${r.idea ? '; trade idea di atas lebih berisiko' : ''}.</div></div>`;
   const rng = state.rangeBy[tf.k];
   let note = tf.k === '15m' ? '<p class="disclaimer">Yahoo Finance hanya menyediakan data 15 menit untuk 60 hari terakhir.</p>' : tf.k === '4h' ? '<p class="disclaimer">Candle 4 jam disusun dari data 1 jam: sesi pagi (09.00) dan sesi siang (13.00).</p>' : '';
-  if (!faOk && !state.data.demo) note += `<p class="disclaimer">${tf.k === '1d' || tf.k === '1wk' ? 'Data frekuensi BEI untuk saham ini belum tersedia, jadi Frequency Analyzer tidak ditampilkan.' : 'Frequency Analyzer memakai frekuensi transaksi harian BEI, jadi hanya tampil di grafik harian (D) dan mingguan (W).'}</p>`;
   area.innerHTML = `
     ${call}
     <div class="ranges" id="ranges">${tf.ranges.map(([v, l]) => `<button type="button" data-r="${v}" aria-pressed="${rng === v}">${l}</button>`).join('')}</div>
     <div class="chartwrap" id="chartArea">
-      <div class="legend"><span><i style="background:var(--ema)"></i>EMA${p.emaLen}</span><span><i style="background:var(--up)"></i>Bullish div</span><span><i style="background:var(--hidden)"></i>Hidden bull</span><span><i style="background:var(--down)"></i>Bearish div</span><span><i style="background:var(--hbear)"></i>Hidden bear</span><span><i style="background:var(--rsi)"></i>RSI(${p.rsiLen})</span>${faOk ? `<span><i style="background:var(--fa)"></i>FA · MA${p.faMa}</span>` : ''}<button type="button" class="lgbtn" id="fvgToggle" aria-pressed="${state.showFVG}" title="Tampilkan/sembunyikan Fair Value Gap"><i class="fvgsw"></i>FVG<span id="fvgCount"></span></button><button type="button" class="lgbtn" id="harmToggle" aria-pressed="${state.showHarm}" title="Tampilkan/sembunyikan harmonic pattern dan PRZ"><i class="harmsw"></i>Harmonic<span id="harmCount"></span></button></div>
+      <div class="legend"><span><i style="background:var(--ema)"></i>EMA${p.emaLen}</span><span><i style="background:var(--up)"></i>Bullish div</span><span><i style="background:var(--hidden)"></i>Hidden bull</span><span><i style="background:var(--down)"></i>Bearish div</span><span><i style="background:var(--hbear)"></i>Hidden bear</span><span><i style="background:var(--rsi)"></i>RSI(${p.rsiLen})</span><span><i style="background:var(--macd)"></i>MACD(${p.macdFast},${p.macdSlow},${p.macdSig})</span><button type="button" class="lgbtn" id="fvgToggle" aria-pressed="${state.showFVG}" title="Tampilkan/sembunyikan Fair Value Gap"><i class="fvgsw"></i>FVG<span id="fvgCount"></span></button><button type="button" class="lgbtn" id="harmToggle" aria-pressed="${state.showHarm}" title="Tampilkan/sembunyikan harmonic pattern dan PRZ"><i class="harmsw"></i>Harmonic<span id="harmCount"></span></button></div>
       <div id="cPrice"></div>
       <div id="cRsi"></div>
-      ${faOk ? '<div class="flab">Frequency Analyzer · lot per transaksi</div><div id="cFa"></div>' : ''}
+      <div class="flab">MACD ${p.macdFast}, ${p.macdSlow}, ${p.macdSig}</div><div id="cMacd"></div>
     </div>
     ${note}
     <div class="sect"><h3>Statistik teknikal · ${esc(tf.label)}</h3>
@@ -1658,9 +1643,9 @@ async function renderTF() {
         <div><span>RSI(${p.rsiLen})</span><b>${r.rsi == null ? '–' : nf1.format(r.rsi)}</b></div>
         <div><span>Vol/MA20</span><b class="${r.volRatio >= 1.5 ? 'up' : ''}">${r.volRatio == null ? '–' : nf1.format(r.volRatio) + '×'}</b></div>
         <div><span>Skor sinyal</span><b>${r.score >= 0 ? nf1.format(r.score) : '–'}</b></div>
-        <div><span>FA (lot/transaksi)</span><b>${r.lotPerTrade == null ? '–' : nf1.format(r.lotPerTrade)}</b></div>
-        <div><span>Tren FA ${p.faLen} ${faUnit}</span><b class="${cls(r.faChg)}">${r.faChg == null ? '–' : fmtPct(r.faChg)}</b></div>
-        <div><span>Tren harga ${p.faLen} ${faUnit}</span><b class="${cls(r.pxChg)}">${r.pxChg == null ? '–' : fmtPct(r.pxChg)}</b></div>
+        <div><span>MACD / sinyal</span><b class="${cls(r.macdHist)}">${r.macd == null ? '–' : fmtMacd(r.macd) + ' / ' + fmtMacd(r.macdSig)}</b></div>
+        <div><span>Histogram MACD</span><b class="${cls(r.macdHist)}">${r.macdHist == null ? '–' : fmtMacd(r.macdHist)}</b></div>
+        <div><span>Persilangan MACD</span><b class="${r.macdCross ? (r.macdCross.up ? 'up' : 'down') : ''}">${r.macdCross ? `${r.macdCross.up ? 'Golden cross' : 'Death cross'} · ${r.macdCross.age ? r.macdCross.age + ' bar lalu' : 'bar terakhir'}` : '–'}</b></div>
         <div><span>Riwayat data</span><b>${r.bars} bar</b></div>
       </div>
     </div>
@@ -1909,33 +1894,20 @@ function drawCharts(s, r, tf) {
     const I = r.idea, pl = (price, color, title, style) => candles.createPriceLine({ price, color, title, lineWidth: 1, lineStyle: style, axisLabelVisible: true });
     pl(I.stop, down, 'Stop', 2); pl(I.t1, up, 'T1', 2); pl(I.t2, up, 'T2', 2);
   }
-  // Frequency Analyzer: histogram lot per transaksi + rata-rata
+  // MACD: histogram + garis MACD + garis sinyal
   let c = null;
-  const fa = r.series.fa;
-  if (fa && $('cFa')) {
-    c = LightweightCharts.createChart($('cFa'), { ...theme, autoSize: true });
+  const md = r.series.md;
+  if (md && $('cMacd')) {
+    c = LightweightCharts.createChart($('cMacd'), { ...theme, autoSize: true });
     b.applyOptions({ timeScale: { visible: false } });
-    const faC = css('--fa'), ma = [], n = p.faMa;
-    for (let i = 0; i < fa.length; i++) {
-      let sum = 0, k = 0;
-      for (let j = Math.max(0, i - n + 1); j <= i; j++) if (fa[j] != null) { sum += fa[j]; k++; }
-      ma.push(k >= Math.ceil(n * 0.8) && fa[i] != null ? sum / k : null);
-    }
-    const fpf = { type: 'price', precision: 1, minMove: 0.1 };
-    c.addHistogramSeries({ priceLineVisible: false, lastValueVisible: true, priceFormat: fpf })
-      .setData(s.t.map((t, i) => fa[i] == null ? { time: t } : { time: t, value: fa[i], color: hexA(faC, ma[i] != null && fa[i] >= ma[i] ? 0.85 : 0.35) }));
-    c.addLineSeries({ color: css('--fa-ma'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: fpf })
-      .setData(s.t.map((t, i) => ma[i] == null ? { time: t } : { time: t, value: ma[i] }));
-    // Garis tren FA (regresi linear) pada jendela Siaga
-    const L = fa.length - 1, i0 = Math.max(0, L - p.faLen + 1), xs = [], ys = [];
-    for (let i = i0; i <= L; i++) if (fa[i] != null) { xs.push(i); ys.push(fa[i]); }
-    if (r.faChg != null && xs.length >= 3) {
-      const mx = xs.reduce((u, v) => u + v, 0) / xs.length, my = ys.reduce((u, v) => u + v, 0) / ys.length;
-      let sxy = 0, sxx = 0; for (let k = 0; k < xs.length; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; }
-      const b1 = sxx ? sxy / sxx : 0, at = (i) => Math.max(0, my + b1 * (i - mx));
-      c.addLineSeries({ color: r.faChg > 0 ? css('--up') : css('--muted'), lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: fpf })
-        .setData([{ time: s.t[i0], value: at(i0) }, { time: s.t[L], value: at(L) }]);
-    }
+    const dec = Math.max(...s.c.slice(-50)) >= 1000 ? 1 : 2;
+    const mpf = { type: 'price', precision: dec, minMove: dec === 1 ? 0.1 : 0.01 };
+    c.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false, priceFormat: mpf })
+      .setData(s.t.map((t, i) => { const h = md.h[i]; if (h == null) return { time: t }; const prev = md.h[i - 1] ?? h; return { time: t, value: h, color: hexA(h >= 0 ? up : down, Math.abs(h) >= Math.abs(prev) ? 0.85 : 0.4) }; }));
+    c.addLineSeries({ color: css('--macd'), lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, priceFormat: mpf })
+      .setData(s.t.map((t, i) => md.m[i] == null ? { time: t } : { time: t, value: md.m[i] }));
+    c.addLineSeries({ color: css('--macd-sig'), lineWidth: 1, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, priceFormat: mpf })
+      .setData(s.t.map((t, i) => md.s[i] == null ? { time: t } : { time: t, value: md.s[i] }));
   }
   charts = { a, b, c, n: s.t.length, pad: harmPad };
   applyRange();
@@ -1977,7 +1949,7 @@ function render() {
 }
 
 /* ===== Parameter ===== */
-const PKEYS = ['emaLen','rsiLen','tol','touchWindow','lookback','approachPct','nearPct','przAge','przTol','faLen','faMa','pivL','pivR','minGap','maxGap','recency','minRsiDiff'];
+const PKEYS = ['emaLen','rsiLen','tol','touchWindow','lookback','approachPct','nearPct','przAge','przTol','macdFast','macdSlow','macdSig','pivL','pivR','minGap','maxGap','recency','minRsiDiff'];
 function fillParams() { for (const k of PKEYS) $('p_' + k).value = state.params[k]; $('p_provisional').checked = !!state.params.provisional; }
 let paramTimer = null;
 function readParams() {
@@ -1987,7 +1959,8 @@ function readParams() {
   p.emaLen = Math.max(2, Math.round(p.emaLen)); p.rsiLen = Math.max(2, Math.round(p.rsiLen));
   p.pivL = Math.max(1, Math.round(p.pivL)); p.pivR = Math.max(1, Math.round(p.pivR));
   if (p.maxGap < p.minGap) p.maxGap = p.minGap;
-  p.faLen = Math.max(3, Math.round(p.faLen)); p.faMa = Math.max(2, Math.round(p.faMa));
+  for (const k of ['macdFast', 'macdSlow', 'macdSig']) p[k] = Math.max(2, Math.round(p[k]));
+  if (p.macdSlow <= p.macdFast) p.macdSlow = p.macdFast + 1;
   state.params = p; LS.set('scr.params', p);
   runScreen(); render();
 }
