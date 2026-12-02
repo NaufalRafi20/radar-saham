@@ -142,5 +142,7 @@ fs.rmSync(P('site'), { recursive: true, force: true });
 execFileSync('node', [P('scripts', 'build_all.js'), P('work', 'yahoo.json.gz'), P('work', 'bei.json'), P('site'), P('work', 'names.json')],
   { stdio: 'inherit', env: { ...process.env, CUTOFF, FREQ: P('state', 'freq_hist.json') } });
 fs.copyFileSync(P('index.html'), P('site', 'index.html'));
+// Catatan pembaruan: juga menjaga jadwal GitHub Actions tetap aktif (jadwal dimatikan bila repositori 60 hari tanpa commit)
+fs.writeFileSync(P('state', 'last_update.json'), JSON.stringify({ waktu: new Date().toISOString(), candleTerakhir: CUTOFF, frekuensiTerakhir: dates[dates.length - 1], yahooGagal: Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length])) }, null, 1));
 fs.writeFileSync(P('site', '.nojekyll'), '');
 log('Selesai.');
