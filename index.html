@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Radar Saham</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tata letak: aplikasi saham bergaya ponsel. Ponsel = satu layar + menu bawah; layar lebar = daftar di kiri, detail saham di kanan. */
+:root {
+  --bg: #F4F6F5; --surface: #FFFFFF; --surface-2: #EEF2F0; --line: #E2E8E5; --fg: #121A16; --muted: #66746D;
+  --accent: #0E9F6E; --accent-ink: #077A54; --accent-soft: #DDF4EA;
+  --up: #0E9F6E; --up-soft: #DDF4EA; --down: #E0393E; --down-soft: #FCE4E4;
+  --warn: #B26B00; --warn-soft: #FDF0D8; --hidden: #6247D6; --hidden-soft: #ECE8FC; --hbear: #C2185B; --hbear-soft: #FBE3EE; --ema: #F07B1E; --ema-soft: #FDEBDC;
+  --fa: #0F8B8D; --fa-ma: #3D4A44; --prz: #B8860B;
+  --rsi: #2F6FE4; --shadow: 0 1px 2px rgba(18,26,22,.06), 0 6px 20px rgba(18,26,22,.05);
+  --f: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --tabbar-h: 62px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B0F0D; --surface: #141A17; --surface-2: #1B2420; --line: #25302B; --fg: #E9EFEC; --muted: #8E9C95;
+  --accent: #2BC48A; --accent-ink: #5FDDAA; --accent-soft: #11291F;
+  --up: #2BC48A; --up-soft: #11291F; --down: #FF5C61; --down-soft: #351618;
+  --warn: #F2B24C; --warn-soft: #33260D; --hidden: #A592FF; --hidden-soft: #221C40; --hbear: #FF6FA5; --hbear-soft: #3A1426; --ema: #FF9440; --ema-soft: #3A2312;
+  --fa: #3CC6C8; --fa-ma: #C9D3CE; --prz: #E8C150;
+  --rsi: #6FA0FF; --shadow: none;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0B0F0D; --surface: #141A17; --surface-2: #1B2420; --line: #25302B; --fg: #E9EFEC; --muted: #8E9C95;
+  --accent: #2BC48A; --accent-ink: #5FDDAA; --accent-soft: #11291F;
+  --up: #2BC48A; --up-soft: #11291F; --down: #FF5C61; --down-soft: #351618;
+  --warn: #F2B24C; --warn-soft: #33260D; --hidden: #A592FF; --hidden-soft: #221C40; --hbear: #FF6FA5; --hbear-soft: #3A1426; --ema: #FF9440; --ema-soft: #3A2312;
+  --fa: #3CC6C8; --fa-ma: #C9D3CE; --prz: #E8C150;
+  --rsi: #6FA0FF; --shadow: none;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f); font-size: 14px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Kerangka */
+.app { min-height: 100%; display: flex; flex-direction: column; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+.top-in { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
+.brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+@media (max-width: 420px) { .brand .bt { display: none; } }
+.brand .mark svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.2; fill: none; }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; color: var(--muted); max-width: 420px; }
+.search input { border: 0; background: transparent; outline: none; width: 100%; min-width: 0; color: var(--fg); }
+.search svg.i { width: 18px; height: 18px; }
+.topnav { display: none; gap: 4px; margin-left: auto; }
+.topnav a { text-decoration: none; color: var(--muted); font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+.topnav a[aria-current="page"] { color: var(--accent-ink); background: var(--accent-soft); }
+
+.shell { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px); }
+.view { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabbar a { height: var(--tabbar-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 600; }
+.tabbar a[aria-current="page"] { color: var(--accent); }
+
+@media (min-width: 960px) {
+  .topnav { display: flex; }
+  .tabbar { display: none; }
+  .shell { padding-bottom: 24px; display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 0; align-items: start; }
+  .shell.full { grid-template-columns: minmax(0, 1fr); }
+  .shell > .view { grid-column: 1; }
+  .shell.full > .view { max-width: 920px; width: 100%; margin: 0 auto; }
+  .detail { grid-column: 2; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 58px); max-height: calc(100vh - 70px); overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface); }
+  .detail .dback { display: none; }
+}
+
+/* Kartu ringkasan */
+.hero { background: var(--surface); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.hero .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+.hero .big { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; display: flex; align-items: baseline; gap: 8px; }
+.hero .big small { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mini { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; border: 0; text-align: left; }
+.mini b { font-size: 17px; font-weight: 700; }
+.mini span { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.banner { border-radius: 12px; padding: 11px 14px; font-size: 13px; background: var(--warn-soft); color: var(--fg); display: flex; gap: 10px; align-items: flex-start; }
+.banner b { color: var(--warn); }
+.banner a { color: var(--accent-ink); font-weight: 700; white-space: nowrap; }
+.banner.err { background: var(--down-soft); }
+.banner.ok { background: var(--accent-soft); }
+
+/* Chip */
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+@media (min-width: 960px) { .chips { margin-inline: 0; padding-inline: 0; } }
+.chipscroll { position: relative; --edge: -16px; }
+@media (min-width: 960px) { .chipscroll { --edge: 0px; } }
+.chipscroll::before, .chipscroll::after { content: ""; position: absolute; top: 0; bottom: 2px; width: 64px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.chipscroll::before { left: var(--edge); background: linear-gradient(90deg, var(--bg) 45%, transparent); }
+.chipscroll::after { right: var(--edge); background: linear-gradient(270deg, var(--bg) 45%, transparent); }
+.chipscroll.can-l::before, .chipscroll.can-r::after { opacity: 1; }
+.cs-btn { position: absolute; top: calc(50% - 1px); transform: translateY(-50%); z-index: 2; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+.cs-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.cs-btn svg.i { width: 18px; height: 18px; }
+.cs-l { left: -6px; } .cs-r { right: -6px; }
+.cs-r svg.i { transform: scaleX(-1); }
+.chip { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--fg); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip .c { font-size: 11.5px; color: var(--muted); font-weight: 700; background: var(--surface-2); border-radius: 999px; padding: 0 7px; min-width: 20px; text-align: center; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--surface); border-color: var(--fg); }
+.chip[aria-pressed="true"] .c { background: color-mix(in srgb, var(--surface) 22%, transparent); color: var(--surface); }
+.chip.sel { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.chip svg.i { width: 15px; height: 15px; }
+.listhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.listhead .t { font-weight: 700; font-size: 15px; }
+.linkbtn { border: 0; background: transparent; color: var(--accent-ink); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; }
+.linkbtn svg.i { width: 15px; height: 15px; }
+
+/* Daftar saham */
+.list { background: var(--surface); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.row { width: 100%; border: 0; background: transparent; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row:hover { background: var(--surface-2); }
+.row[aria-current="true"] { background: var(--accent-soft); }
+.logo { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c, #5b6b73); flex: none; }
+.logo .lt { font-weight: 800; font-size: 10.5px; letter-spacing: .01em; line-height: 1; }
+.logo .lb { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--c, #5b6b73); box-shadow: 0 0 0 1.5px var(--surface); }
+.logo .lb svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.iconkey { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
+.iconkey div { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.rmain { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rt { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.rs { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbadges { display: flex; gap: 4px; flex-wrap: wrap; }
+.rprice { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rprice b { font-size: 15px; font-weight: 700; }
+.chg { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; min-width: 62px; text-align: center; }
+.chg.up { background: var(--up-soft); } .chg.down { background: var(--down-soft); } .chg.flat { background: var(--surface-2); }
+.tag { font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.t-touch { background: var(--ema-soft); color: var(--ema); }
+.t-near { background: var(--warn-soft); color: var(--warn); }
+.t-above { background: var(--up-soft); color: var(--up); }
+.t-below, .t-break { background: var(--down-soft); color: var(--down); }
+.t-nodata { background: var(--surface-2); color: var(--muted); }
+.t-reg { background: var(--up-soft); color: var(--up); }
+.t-hid { background: var(--hidden-soft); color: var(--hidden); }
+.t-bear { background: var(--down-soft); color: var(--down); }
+.t-hbear { background: var(--hbear-soft); color: var(--hbear); }
+.callout.warn { background: var(--down-soft); }
+.callout.warn b { color: var(--down); }
+.t-full { background: var(--accent); color: #fff; }
+.plan { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-weight: 700; }
+.plan span { display: flex; flex-direction: column; } .plan i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--muted); }
+.plan small { font-weight: 600; font-size: 11px; } .plan .up small { color: var(--up); } .plan .dn small { color: var(--down); }
+.stale { font-size: 10px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 1px 5px; }
+.empty { padding: 32px 18px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.empty b { color: var(--fg); font-size: 15px; }
+.empty svg.i { width: 34px; height: 34px; color: var(--line); }
+.more { width: 100%; border: 0; border-top: 1px solid var(--line); background: var(--surface-2); color: var(--accent-ink); font-weight: 700; font-size: 13px; padding: 12px; }
+.more:hover { background: var(--accent-soft); }
+.coverage { font-size: 12px; color: var(--muted); padding: 0 2px; }
+
+/* Detail saham */
+.detail { background: var(--surface); min-width: 0; }
+.dhead { position: sticky; top: 0; z-index: 5; background: var(--surface); display: flex; align-items: center; gap: 10px; padding-block: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.iconbtn { border: 0; background: transparent; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--fg); flex: none; }
+.iconbtn:hover { background: var(--surface-2); }
+.iconbtn.reload { background: var(--surface-2); }
+.iconbtn.reload:disabled { opacity: .7; cursor: progress; }
+@media (prefers-reduced-motion: no-preference) { .busy svg.i { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
+.iconbtn.on { color: #F5B301; }
+.iconbtn.on svg.i { fill: #F5B301; stroke: #F5B301; }
+.dtitle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.dtitle .logo { width: 36px; height: 36px; }
+.dtitle .logo .lt { font-size: 9.5px; }
+.dtitle b { font-size: 16px; font-weight: 800; display: block; }
+.dtitle small { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dbody { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 24px; display: flex; flex-direction: column; gap: 16px; }
+.dprice .p { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.dprice .c { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.dprice .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.callout { border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.callout b { display: block; font-size: 14px; }
+.callout.full { background: var(--accent-soft); }
+.callout.full b { color: var(--accent-ink); }
+.callout.watch { background: var(--surface-2); }
+.callout.none { background: var(--surface-2); color: var(--muted); }
+.callout svg.i { margin-top: 1px; }
+.tfbar { display: flex; gap: 0; background: var(--surface-2); border-radius: 10px; padding: 3px; }
+.tfbar button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 7px 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+.tfbar button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.tfarea { display: flex; flex-direction: column; gap: 14px; }
+.ranges { display: flex; gap: 4px; }
+.ranges button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 6px 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.ranges button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); }
+.chartwrap { position: relative; margin-inline: -4px; }
+.legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; margin-bottom: 4px; }
+.lgbtn { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+.lgbtn[aria-pressed="true"] { color: var(--fg); border-color: var(--muted); }
+.lgbtn[aria-pressed="false"] { text-decoration: line-through; }
+.lgbtn .harmsw { width: 14px; height: 9px; margin: 0; background: linear-gradient(135deg, transparent 45%, var(--prz) 46%, var(--prz) 56%, transparent 57%), color-mix(in srgb, var(--prz) 22%, transparent); border: 1px dashed var(--prz); border-radius: 2px; }
+.lgbtn .fvgsw { width: 12px; height: 8px; border-radius: 2px; margin: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--up) 35%, transparent) 50%, color-mix(in srgb, var(--down) 35%, transparent) 50%); border: 1px solid var(--line); }
+.legend { align-items: center; }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+#cPrice { height: 280px; }
+#cRsi { height: 120px; }
+#cFa { height: 110px; }
+.flab { font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 2px 0; border-top: 1px solid var(--surface-2); }
+.cfail { padding: 28px 10px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+.sect h3 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.kv div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.kv span { color: var(--muted); }
+.kv b { font-weight: 700; text-align: right; }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.scard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.scard .h { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.scard p { margin: 0; color: var(--fg); max-width: 68ch; }
+.extlinks { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: var(--fg); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.block { width: 100%; }
+.btn svg.i { width: 18px; height: 18px; }
+.disclaimer { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 959px) {
+  .detail { position: fixed; inset: 0; z-index: 40; overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); }
+  .detail:not(.open) { display: none; }
+  .detail .dhead { top: 0; }
+}
+
+/* Halaman data & panduan */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card h2 { font-size: 16px; font-weight: 800; margin: 0; }
+.card p { margin: 0; font-size: 13.5px; max-width: 70ch; }
+.muted { color: var(--muted); }
+.statgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.statgrid div { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; }
+.statgrid span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.statgrid b { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnrow .btn { flex: 1 1 160px; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+.cmd { display: flex; gap: 6px; margin-top: 6px; }
+.cmd pre { flex: 1; min-width: 0; margin: 0; overflow-x: auto; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; }
+.cmd .btn { padding: 6px 12px; }
+code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; }
+.pgrid h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+.pf { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.pf span { color: var(--muted); }
+.pf input[type=number] { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; }
+.pf.check { flex-direction: row; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.def { display: flex; flex-direction: column; gap: 0; margin: 0; }
+.def div { padding: 11px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.def div:last-child { border-bottom: 0; }
+.def dt { font-weight: 700; font-size: 13.5px; }
+.def dd { margin: 0; font-size: 13.5px; color: var(--fg); max-width: 70ch; }
+
+/* Lembar bawah */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 8px; }
+.sheet h3 { margin: 0; padding: 4px 18px 10px; font-size: 16px; font-weight: 800; }
+.sheet .grp { padding: 10px 18px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.opt { width: 100%; border: 0; background: transparent; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; text-align: left; font-size: 14px; font-weight: 600; }
+.opt:hover { background: var(--surface-2); }
+.opt .r { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+.opt[aria-checked="true"] .r { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+.opt small { color: var(--muted); font-weight: 500; }
+@media (min-width: 960px) { .scrim { align-items: center; } .sheet { border-radius: 18px; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 14px); z-index: 60; background: var(--fg); color: var(--surface); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) { .row, .chip, .btn, .opt { transition: background-color .12s, border-color .12s; } .sheet { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(24px); opacity: .6; } } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 7-9"/><path d="M15 5h4v4"/><path d="M3 21h18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 006.5 23H20v-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.34-5.66"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol>
+  <symbol id="c-coal" viewBox="0 0 24 24"><path d="M3 8h18l-2 8H5z"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/><path d="M8 8l2-3 3 2 3-3"/></symbol>
+  <symbol id="c-oil" viewBox="0 0 24 24"><path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 01-12 0c0-3.4 3-6.5 6-11z"/></symbol>
+  <symbol id="c-power" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="c-metal" viewBox="0 0 24 24"><path d="M3 19l2.5-6h7l2.5 6z"/><path d="M9 13l2.5-6h7L21 13"/></symbol>
+  <symbol id="c-palm" viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19l9-9"/></symbol>
+  <symbol id="c-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5"/><path d="M5.5 10v7M10 10v7M14 10v7M18.5 10v7"/><path d="M3 20h18"/></symbol>
+  <symbol id="c-fin" viewBox="0 0 24 24"><path d="M12 3v9h9a9 9 0 11-9-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/></symbol>
+  <symbol id="c-telco" viewBox="0 0 24 24"><path d="M12 10v11M8 21l4-11 4 11"/><path d="M8.5 6.5a5 5 0 017 0M5.8 3.8a8.8 8.8 0 0112.4 0"/></symbol>
+  <symbol id="c-tech" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="c-cons" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></symbol>
+  <symbol id="c-health" viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></symbol>
+  <symbol id="c-prop" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></symbol>
+  <symbol id="c-ind" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></symbol>
+  <symbol id="c-trans" viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></symbol>
+  <symbol id="c-other" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 7-9"/></svg></span><span class="bt">Radar Saham</span></div>
+      <label class="search" for="q"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Cari kode atau nama saham" autocomplete="off"></label>
+      <button type="button" class="iconbtn reload" id="btnReload" aria-label="Muat ulang data" title="Muat ulang data"><svg class="i"><use href="#i-reload"/></svg></button>
+      <nav class="topnav" aria-label="Menu utama">
+        <a href="#sinyal" data-tab="sinyal">Sinyal</a>
+        <a href="#watchlist" data-tab="watchlist">Watchlist</a>
+        <a href="#data" data-tab="data">Data</a>
+        <a href="#panduan" data-tab="panduan">Panduan</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="shell" id="shell">
+    <section class="view" id="v-sinyal">
+      <div id="noticeSlot"></div>
+      <div class="hero" id="hero"><div class="lbl">Memuat data…</div><div class="big">–</div></div>
+      <div class="chipscroll" id="chipScroll">
+        <button type="button" class="cs-btn cs-l" id="csL" aria-label="Geser filter ke kiri" hidden><svg class="i"><use href="#i-back"/></svg></button>
+        <div class="chips" id="sigChips" role="group" aria-label="Saring menurut sinyal"></div>
+        <button type="button" class="cs-btn cs-r" id="csR" aria-label="Geser filter ke kanan" hidden><svg class="i"><use href="#i-back"/></svg></button>
+      </div>
+      <div class="listhead">
+        <button class="chip sel" type="button" id="btnUniverse"><span id="uniLabel">Semua saham</span><svg class="i"><use href="#i-down"/></svg></button>
+        <button class="linkbtn" type="button" id="btnSort"><svg class="i"><use href="#i-sort"/></svg><span id="sortLabel">Skor</span></button>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="coverage" id="coverage" hidden></div>
+    </section>
+
+    <section class="view" id="v-watchlist" hidden>
+      <div class="listhead"><span class="t">Watchlist</span><span class="muted" id="wlCount"></span></div>
+      <div class="list" id="wlList"></div>
+    </section>
+
+    <section class="view" id="v-data" hidden>
+      <div class="card">
+        <h2>Sumber data</h2>
+        <div class="statgrid" id="dataStats"></div>
+        <div id="dataMsg"></div>
+        <input type="file" id="fileInput" class="sr" accept=".json,.csv,application/json,text/csv" multiple>
+        <div class="btnrow">
+          <button class="btn primary" type="button" id="btnLoad"><svg class="i"><use href="#i-upload"/></svg>Muat data.json / CSV</button>
+          <button class="btn" type="button" id="btnDemo">Pakai data contoh</button>
+          <button class="btn" type="button" id="btnReal" hidden>Kembali ke data riil</button>
+          <button class="btn" type="button" id="btnReload2"><svg class="i"><use href="#i-reload"/></svg>Muat ulang data</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Pembaruan data otomatis</h2>
+        <p class="muted">Data di halaman ini diperbarui otomatis oleh GitHub Actions setiap hari bursa pukul 16.40 WIB: harga dari Yahoo Finance (harian 2 tahun, mingguan 10 tahun, 1 jam 1 tahun, 15 menit 60 hari) dan frekuensi transaksi dari Bursa Efek Indonesia. Bila halaman dibuka sebelum pembaruan selesai, ketuk <b>Muat ulang data</b>.</p>
+        <ol class="steps">
+          <li>Jadwal bisa dijalankan manual dari repositori GitHub: tab <b>Actions</b> → <b>Perbarui data Radar Saham</b> → <b>Run workflow</b>. Saat bursa masih buka, sinyal harian memakai penutupan hari bursa sebelumnya.</li>
+          <li>Anda juga bisa memuat <code>data.json</code> sendiri lewat tombol <b>Muat data.json / CSV</b>, atau CSV dari menu <i>Export chart data</i> TradingView (grafik harian).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Parameter deteksi</h2>
+        <div class="pgrid" id="paramGrid">
+          <h4>Indikator</h4>
+          <label class="pf"><span>Periode EMA</span><input type="number" id="p_emaLen" min="20" max="400" step="1"></label>
+          <label class="pf"><span>Periode RSI</span><input type="number" id="p_rsiLen" min="2" max="50" step="1"></label>
+          <h4>Sentuhan EMA</h4>
+          <label class="pf"><span>Toleransi sentuh (%)</span><input type="number" id="p_tol" min="0" max="10" step="0.1"></label>
+          <label class="pf"><span>Jendela sentuh (bar)</span><input type="number" id="p_touchWindow" min="1" max="20" step="1"></label>
+          <label class="pf"><span>Cek "datang dari atas" (bar)</span><input type="number" id="p_lookback" min="5" max="120" step="1"></label>
+          <label class="pf"><span>Jarak minimal di atas EMA (%)</span><input type="number" id="p_approachPct" min="0" max="30" step="0.5"></label>
+          <label class="pf"><span>Batas "mendekati" (%)</span><input type="number" id="p_nearPct" min="0.5" max="15" step="0.5"></label>
+          <h4>PRZ Area &amp; Trade idea</h4>
+          <label class="pf"><span>PRZ Area: usia titik D maks. (bar)</span><input type="number" id="p_przAge" min="1" max="60" step="1"></label>
+          <label class="pf"><span>PRZ Area: toleransi pantulan keluar (%)</span><input type="number" id="p_przTol" min="0" max="10" step="0.5"></label>
+          <h4>Frequency Analyzer</h4>
+          <label class="pf"><span>Jendela tren FA dan harga (hari)</span><input type="number" id="p_faLen" min="5" max="40" step="1"></label>
+          <label class="pf"><span>Rata-rata FA di grafik (hari)</span><input type="number" id="p_faMa" min="2" max="60" step="1"></label>
+          <h4>Divergensi</h4>
+          <label class="pf"><span>Pivot: bar kiri</span><input type="number" id="p_pivL" min="1" max="15" step="1"></label>
+          <label class="pf"><span>Pivot: bar kanan</span><input type="number" id="p_pivR" min="1" max="15" step="1"></label>
+          <label class="pf"><span>Jarak pivot minimal (bar)</span><input type="number" id="p_minGap" min="2" max="60" step="1"></label>
+          <label class="pf"><span>Jarak pivot maksimal (bar)</span><input type="number" id="p_maxGap" min="10" max="200" step="1"></label>
+          <label class="pf"><span>Usia pivot terakhir maks. (bar)</span><input type="number" id="p_recency" min="1" max="60" step="1"></label>
+          <label class="pf"><span>Selisih RSI minimal (poin)</span><input type="number" id="p_minRsiDiff" min="0" max="20" step="0.5"></label>
+          <label class="pf check"><input type="checkbox" id="p_provisional"><span>Ikutkan pivot sementara (belum terkonfirmasi)</span></label>
+        </div>
+        <div class="btnrow"><button class="btn" type="button" id="btnReset">Kembalikan bawaan</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-panduan" hidden>
+      <div class="card">
+        <h2>Definisi sinyal</h2>
+        <dl class="def" id="defs"></dl>
+      </div>
+      <div class="card">
+        <h2>Ikon sektor</h2>
+        <p class="muted">Ikon saham adalah penanda sektor buatan sendiri, bukan logo emiten.</p>
+        <div class="iconkey" id="iconKey"></div>
+      </div>
+      <div class="card">
+        <h2>Cakupan saham</h2>
+        <p>LQ45 periode 2 November 2026–29 Januari 2027, 18 grup konglomerasi, serta saham energi (batu bara, minyak &amp; gas, listrik &amp; EBT) dan komoditas (logam &amp; mineral, perkebunan sawit). Daftar konglomerasi dan sektor adalah kurasi awal; ubah di <code>ambil_data.py</code> bila perlu.</p>
+      </div>
+      <p class="disclaimer">Screener ini menyaring pola teknikal secara mekanis dan bukan rekomendasi beli atau jual. Divergensi pada pivot sementara bisa batal bila harga membuat low baru. RSI memakai metode Wilder dan EMA berbenih SMA, sama dengan TradingView; selisih kecil bisa muncul jika riwayat data kurang dari ±2 tahun.</p>
+    </section>
+
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <nav class="tabbar" aria-label="Menu utama">
+    <a href="#sinyal" data-tab="sinyal"><svg class="i"><use href="#i-radar"/></svg>Sinyal</a>
+    <a href="#watchlist" data-tab="watchlist"><svg class="i"><use href="#i-star"/></svg>Watchlist</a>
+    <a href="#data" data-tab="data"><svg class="i"><use href="#i-data"/></svg>Data</a>
+    <a href="#panduan" data-tab="panduan"><svg class="i"><use href="#i-book"/></svg>Panduan</a>
+  </nav>
+</div>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+/* ===== Mesin screener: EMA, RSI (Wilder), pivot, divergensi, sentuhan EMA ===== */
+const Engine = (() => {
+  function ema(src, n) {
+    const out = new Array(src.length).fill(null);
+    if (src.length < n) return out;
+    let s = 0;
+    for (let i = 0; i < n; i++) s += src[i];
+    out[n - 1] = s / n;
+    const k = 2 / (n + 1);
+    for (let i = n; i < src.length; i++) out[i] = src[i] * k + out[i - 1] * (1 - k);
+    return out;
+  }
+
+  // RSI Wilder (RMA dengan benih SMA), sama dengan ta.rsi di TradingView
+  function rsi(src, n) {
+    const out = new Array(src.length).fill(null);
+    if (src.length <= n) return out;
+    let g = 0, l = 0;
+    for (let i = 1; i <= n; i++) {
+      const d = src[i] - src[i - 1];
+      if (d > 0) g += d; else l -= d;
+    }
+    let ag = g / n, al = l / n;
+    out[n] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    for (let i = n + 1; i < src.length; i++) {
+      const d = src[i] - src[i - 1];
+      ag = (ag * (n - 1) + Math.max(d, 0)) / n;
+      al = (al * (n - 1) + Math.max(-d, 0)) / n;
+      out[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    }
+    return out;
+  }
+
+  // Pivot low: lebih rendah dari L bar di kiri dan tidak ditembus R bar di kanan.
+  // Pivot "sementara" = sisi kanan belum lengkap R bar.
+  function pivotLows(low, L, R, allowProvisional) {
+    const res = [];
+    const n = low.length;
+    for (let i = L; i < n; i++) {
+      let ok = true;
+      for (let j = i - L; j < i; j++) if (low[j] <= low[i]) { ok = false; break; }
+      if (!ok) continue;
+      const rEnd = Math.min(n - 1, i + R);
+      for (let j = i + 1; j <= rEnd; j++) if (low[j] < low[i]) { ok = false; break; }
+      if (!ok) continue;
+      const confirmed = i + R <= n - 1;
+      if (!confirmed && !allowProvisional) continue;
+      res.push({ i, confirmed });
+    }
+    return res;
+  }
+
+  // Garis pandang: tidak ada low/RSI di antara dua pivot yang memotong garis penghubungnya
+  function lineOfSight(low, r, a, b) {
+    for (let j = a + 1; j < b; j++) {
+      const t = (j - a) / (b - a);
+      if (low[j] < low[a] + (low[b] - low[a]) * t) return false;
+      if (r[j] == null || r[j] < r[a] + (r[b] - r[a]) * t - 1) return false;
+    }
+    return true;
+  }
+
+  function findDivergence(low, r, piv, p) {
+    const n = low.length;
+    const out = { regular: null, hidden: null };
+    if (piv.length < 2) return out;
+    const p2 = piv[piv.length - 1];
+    if (n - 1 - p2.i > p.recency || r[p2.i] == null) return out;
+    for (let k = piv.length - 2; k >= 0; k--) {
+      const p1 = piv[k];
+      const gap = p2.i - p1.i;
+      if (gap < p.minGap) continue;
+      if (gap > p.maxGap) break;
+      if (r[p1.i] == null) break;
+      const dP = low[p2.i] - low[p1.i];
+      const dR = r[p2.i] - r[p1.i];
+      let type = null;
+      if (dP < 0 && dR >= p.minRsiDiff) type = 'regular';
+      else if (dP > 0 && -dR >= p.minRsiDiff) type = 'hidden';
+      if (!type || out[type]) continue;
+      if (!lineOfSight(low, r, p1.i, p2.i)) continue;
+      out[type] = {
+        type, i1: p1.i, i2: p2.i,
+        low1: low[p1.i], low2: low[p2.i],
+        rsi1: r[p1.i], rsi2: r[p2.i],
+        confirmed: p2.confirmed, age: n - 1 - p2.i
+      };
+    }
+    return out;
+  }
+
+  // Pivot high: lebih tinggi dari L bar di kiri dan tidak dilampaui R bar di kanan.
+  function pivotHighs(high, L, R, allowProvisional) {
+    const res = [];
+    const n = high.length;
+    for (let i = L; i < n; i++) {
+      let ok = true;
+      for (let j = i - L; j < i; j++) if (high[j] >= high[i]) { ok = false; break; }
+      if (!ok) continue;
+      const rEnd = Math.min(n - 1, i + R);
+      for (let j = i + 1; j <= rEnd; j++) if (high[j] > high[i]) { ok = false; break; }
+      if (!ok) continue;
+      const confirmed = i + R <= n - 1;
+      if (!confirmed && !allowProvisional) continue;
+      res.push({ i, confirmed });
+    }
+    return res;
+  }
+
+  // Garis pandang untuk puncak: tidak ada high/RSI di antara dua pivot yang menembus garis penghubungnya
+  function lineOfSightHigh(high, r, a, b) {
+    for (let j = a + 1; j < b; j++) {
+      const t = (j - a) / (b - a);
+      if (high[j] > high[a] + (high[b] - high[a]) * t) return false;
+      if (r[j] == null || r[j] > r[a] + (r[b] - r[a]) * t + 1) return false;
+    }
+    return true;
+  }
+
+  // Bearish: high lebih tinggi + RSI lebih rendah. Hidden bearish: high lebih rendah + RSI lebih tinggi.
+  function findBearDivergence(high, r, piv, p) {
+    const n = high.length;
+    const out = { bear: null, hbear: null };
+    if (piv.length < 2) return out;
+    const p2 = piv[piv.length - 1];
+    if (n - 1 - p2.i > p.recency || r[p2.i] == null) return out;
+    for (let k = piv.length - 2; k >= 0; k--) {
+      const p1 = piv[k];
+      const gap = p2.i - p1.i;
+      if (gap < p.minGap) continue;
+      if (gap > p.maxGap) break;
+      if (r[p1.i] == null) break;
+      const dP = high[p2.i] - high[p1.i];
+      const dR = r[p2.i] - r[p1.i];
+      let type = null;
+      if (dP > 0 && -dR >= p.minRsiDiff) type = 'bear';
+      else if (dP < 0 && dR >= p.minRsiDiff) type = 'hbear';
+      if (!type || out[type]) continue;
+      if (!lineOfSightHigh(high, r, p1.i, p2.i)) continue;
+      out[type] = {
+        type, i1: p1.i, i2: p2.i,
+        hi1: high[p1.i], hi2: high[p2.i],
+        rsi1: r[p1.i], rsi2: r[p2.i],
+        confirmed: p2.confirmed, age: n - 1 - p2.i
+      };
+    }
+    return out;
+  }
+
+  function emaState(c, l, e, p) {
+    const n = c.length, last = n - 1;
+    if (n === 0 || e[last] == null) return { status: 'nodata' };
+    const tol = p.tol / 100;
+    const dist = (c[last] / e[last] - 1) * 100;
+    const slope = last - 20 >= 0 && e[last - 20] != null ? (e[last] / e[last - 20] - 1) * 100 : null;
+
+    // Datang dari atas: mayoritas penutupan di atas EMA dan pernah berjarak >= approachPct
+    function fromAbove(i) {
+      const a = Math.max(0, i - p.lookback);
+      let above = 0, cnt = 0, maxD = -Infinity;
+      for (let j = a; j < i; j++) {
+        if (e[j] == null) continue;
+        cnt++;
+        const d = (c[j] / e[j] - 1) * 100;
+        if (d > 0) above++;
+        if (d > maxD) maxD = d;
+      }
+      return cnt >= p.lookback * 0.8 && above / cnt >= 0.7 && maxD >= p.approachPct;
+    }
+
+    let touchIdx = -1;
+    for (let i = last; i >= Math.max(0, last - p.touchWindow + 1); i--) {
+      if (e[i] == null) continue;
+      const touched = l[i] <= e[i] * (1 + tol) && c[i] >= e[i] * (1 - tol);
+      if (touched && fromAbove(i)) { touchIdx = i; break; }
+    }
+
+    let status;
+    if (touchIdx >= 0) status = c[last] < e[last] * (1 - tol) ? 'break' : 'touch';
+    else if (dist > 0 && dist <= p.nearPct && fromAbove(last + 1) && last >= 5 && c[last] < c[last - 5]) status = 'near';
+    else if (dist > 0) status = 'above';
+    else status = 'below';
+
+    return { status, dist, slope, ema: e[last], touchIdx, touchAge: touchIdx >= 0 ? last - touchIdx : null };
+  }
+
+  const DEFAULTS = {
+    emaLen: 200, rsiLen: 10,
+    tol: 1.5, touchWindow: 3, lookback: 20, approachPct: 3, nearPct: 3,
+    pivL: 5, pivR: 2, minGap: 5, maxGap: 60, recency: 10, minRsiDiff: 1, provisional: true,
+    faLen: 10, faMa: 20,
+    przAge: 20, przTol: 3, przMaxWidth: 15
+  };
+
+  // Frequency Analyzer (FA): rata-rata lot per transaksi = volume (lot) / frekuensi.
+  // FA naik berarti tiap transaksi makin besar: pola akumulasi oleh pemain besar.
+  function freqAnalyzer(s) {
+    if (!s.fq) return null;
+    const vol = s.iv || s.v;
+    return s.fq.map((f, i) => f > 0 && vol[i] != null && vol[i] > 0 ? vol[i] / 100 / f : null);
+  }
+  // Perubahan tren (%) sepanjang jendela dari regresi linear, relatif terhadap rata-ratanya
+  function trendPct(a, from, to) {
+    const xs = [], ys = [];
+    for (let i = from; i <= to; i++) if (a[i] != null && isFinite(a[i])) { xs.push(i); ys.push(a[i]); }
+    if (xs.length < Math.max(3, Math.ceil((to - from + 1) * 0.8))) return null;
+    const n = xs.length, mx = xs.reduce((p, q) => p + q, 0) / n, my = ys.reduce((p, q) => p + q, 0) / n;
+    let sxy = 0, sxx = 0;
+    for (let k = 0; k < n; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; }
+    if (!sxx || !my) return null;
+    return (sxy / sxx) * (to - from) / my * 100;
+  }
+
+  /* ===== Harmonic pattern (XABCD) & Potential Reversal Zone ===== */
+  // Rasio Fibonacci tiap pola (Carney). ab = AB/XA, bc = BC/AB, cd = CD/BC, xd = AD/XA (target xdT).
+  const HARM = {
+    'Gartley':   { ab: [0.55, 0.68],  bc: [0.382, 0.886], cd: [1.13, 1.618], xd: [0.76, 0.81], xdT: 0.786 },
+    'Bat':       { ab: [0.382, 0.50], bc: [0.382, 0.886], cd: [1.618, 2.618], xd: [0.86, 0.91], xdT: 0.886 },
+    'Alt Bat':   { ab: [0.30, 0.382], bc: [0.382, 0.886], cd: [2.0, 3.618],  xd: [1.10, 1.16], xdT: 1.13 },
+    'Butterfly': { ab: [0.76, 0.81],  bc: [0.382, 0.886], cd: [1.618, 2.618], xd: [1.24, 1.42], xdT: 1.27 },
+    'Crab':      { ab: [0.382, 0.618], bc: [0.382, 0.886], cd: [2.24, 3.618], xd: [1.58, 1.66], xdT: 1.618 },
+    'Deep Crab': { ab: [0.86, 0.91],  bc: [0.382, 0.886], cd: [2.0, 3.618],  xd: [1.58, 1.66], xdT: 1.618 },
+    'Cypher':    { ab: [0.382, 0.618], xc: [1.13, 1.414], xd: [0.76, 0.81], xdT: 0.786 }
+  };
+  const HARM_SLACK = 0.02;
+  const inR = (v, [lo, hi], sl = HARM_SLACK) => v >= lo - sl && v <= hi + sl;
+
+  // Zigzag dari high/low: titik balik dikonfirmasi setelah harga berbalik ≥ dev; titik terakhir sementara
+  function zigzag(s, dev) {
+    const n = s.c.length, piv = [];
+    if (n < 3) return piv;
+    let trend = 0, hi = 0, lo = 0, ei = 0;
+    for (let i = 1; i < n; i++) {
+      if (trend === 0) {
+        if (s.h[i] > s.h[hi]) hi = i;
+        if (s.l[i] < s.l[lo]) lo = i;
+        if (hi > lo && s.h[hi] >= s.l[lo] * (1 + dev)) { piv.push({ i: lo, p: s.l[lo], hi: false }); trend = 1; ei = hi; }
+        else if (lo > hi && s.l[lo] <= s.h[hi] * (1 - dev)) { piv.push({ i: hi, p: s.h[hi], hi: true }); trend = -1; ei = lo; }
+      } else if (trend === 1) {
+        if (s.h[i] >= s.h[ei]) ei = i;
+        else if (s.l[i] <= s.h[ei] * (1 - dev)) { piv.push({ i: ei, p: s.h[ei], hi: true }); trend = -1; ei = i; }
+      } else {
+        if (s.l[i] <= s.l[ei]) ei = i;
+        else if (s.h[i] >= s.l[ei] * (1 + dev)) { piv.push({ i: ei, p: s.l[ei], hi: false }); trend = 1; ei = i; }
+      }
+    }
+    if (trend !== 0) piv.push({ i: ei, p: trend === 1 ? s.h[ei] : s.l[ei], hi: trend === 1, prov: true });
+    return piv;
+  }
+
+  // Cocokkan X, A, B, C (dan D bila ada) dengan semua pola; kembalikan yang galatnya terkecil
+  function harmMatch(X, A, B, C, D) {
+    const bull = !X.hi, sg = bull ? 1 : -1;
+    if (A.hi === X.hi || B.hi !== X.hi || C.hi === X.hi || (D && D.hi !== X.hi)) return null;
+    const XA = Math.abs(A.p - X.p), AB = Math.abs(A.p - B.p), BC = Math.abs(C.p - B.p);
+    if (!XA || !AB || !BC) return null;
+    if (sg * (A.p - X.p) <= 0 || sg * (A.p - B.p) <= 0 || sg * (C.p - B.p) <= 0) return null;
+    const ab = AB / XA, bc = BC / AB;
+    let best = null;
+    for (const [name, P] of Object.entries(HARM)) {
+      if (!inR(ab, P.ab)) continue;
+      let lo, hi, ratios = { ab, bc };
+      const xdLv = (r) => A.p - sg * r * XA;
+      if (P.xc) {
+        // Cypher: C melampaui A (ekstensi XA 1,13–1,414), D = 0,786 retracement XC
+        const xc = sg * (C.p - X.p) / XA;
+        if (!inR(xc, P.xc)) continue;
+        const XC = Math.abs(C.p - X.p), lv = (r) => C.p - sg * r * XC;
+        [lo, hi] = [lv(P.xd[0]), lv(P.xd[1])].sort((u, v) => u - v);
+        ratios = { ab, xc };
+      } else {
+        if (!inR(bc, P.bc) || sg * (A.p - C.p) <= 0) continue;
+        const xz = [xdLv(P.xd[0]), xdLv(P.xd[1])].sort((u, v) => u - v);
+        const cz = [C.p - sg * P.cd[0] * BC, C.p - sg * P.cd[1] * BC].sort((u, v) => u - v);
+        lo = Math.max(xz[0], cz[0]); hi = Math.min(xz[1], cz[1]);
+        if (lo > hi) continue; // proyeksi BC tidak bertemu retracement XA: geometri tidak konsisten
+      }
+      const tol = 0.03 * XA;
+      let err = P.xc ? Math.abs(ratios.xc - (P.xc[0] + P.xc[1]) / 2) : Math.abs(bc - 0.618) * 0.3;
+      err += Math.abs(ab - (P.ab[0] + P.ab[1]) / 2);
+      if (D) {
+        if (D.p < lo - tol || D.p > hi + tol) continue;
+        const xd = P.xc ? Math.abs(C.p - D.p) / Math.abs(C.p - X.p) : Math.abs(A.p - D.p) / XA;
+        ratios.xd = xd; ratios.cd = Math.abs(C.p - D.p) / BC;
+        err += Math.abs(xd - P.xdT) * 2;
+      }
+      if (!best || err < best.err) best = { name, bull, err, lo, hi, ratios };
+    }
+    return best;
+  }
+
+  // Cari pola harmonik pada beberapa skala zigzag. Hasil: maks. 2 pola selesai + 1 pola yang sedang menuju PRZ
+  const harmCache = new WeakMap();
+  function computeHarmonics(s) {
+    if (harmCache.has(s)) return harmCache.get(s);
+    const n = s.c.length;
+    let rp = 0, k = 0;
+    for (let i = Math.max(1, n - 150); i < n; i++) { rp += (s.h[i] - s.l[i]) / s.c[i - 1]; k++; }
+    rp = k ? rp / k : 0.02;
+    const found = new Map();
+    for (const m of [2.5, 4, 6]) {
+      const piv = zigzag(s, Math.max(0.006, rp * m));
+      // Pola selesai: D adalah titik balik (titik terakhir boleh sementara)
+      for (let j = 4; j < piv.length; j++) {
+        const [X, A, B, C, D] = piv.slice(j - 4, j + 1);
+        const h = harmMatch(X, A, B, C, D);
+        if (!h) continue;
+        const key = 'D' + D.i;
+        if (!found.has(key) || found.get(key).err > h.err) found.set(key, { ...h, pts: [X, A, B, C, D], done: true, scale: m });
+      }
+      // Pola berjalan: C sudah terkonfirmasi, kaki C→D sedang berlangsung dan belum sampai PRZ
+      if (piv.length >= 5 && piv[piv.length - 1].prov) {
+        const [X, A, B, C] = piv.slice(-5, -1), E = piv[piv.length - 1];
+        const h = harmMatch(X, A, B, C, null);
+        if (h) {
+          const reached = h.bull ? E.p <= h.hi : E.p >= h.lo;
+          const mid = (h.lo + h.hi) / 2, prog = Math.abs(C.p - E.p) / Math.abs(C.p - mid);
+          // C masih baru (≤ 40 bar) dan kaki C→D sudah berjalan ≥ 25% menuju PRZ
+          if (!reached && n - 1 - C.i <= 40 && prog >= 0.25) {
+            const key = 'C' + C.i;
+            if (!found.has(key) || found.get(key).err > h.err) found.set(key, { ...h, pts: [X, A, B, C], done: false, scale: m, ext: E });
+          }
+        }
+      }
+    }
+    const all = [...found.values()];
+    // Status pola selesai: dibandingkan dengan harga setelah D
+    for (const h of all) {
+      if (!h.done) { h.status = 'Menuju PRZ'; continue; }
+      const D = h.pts[4], A = h.pts[1], XA = Math.abs(A.p - h.pts[0].p), AD = Math.abs(A.p - D.p);
+      h.t1 = D.p + (h.bull ? 1 : -1) * 0.382 * AD; h.t2 = D.p + (h.bull ? 1 : -1) * 0.618 * AD;
+      h.stop = h.bull ? h.lo - 0.05 * XA : h.hi + 0.05 * XA;
+      const px = s.c[n - 1];
+      let st = px >= h.lo && px <= h.hi ? 'Di PRZ' : 'Aktif';
+      for (let i = D.i + 1; i < n; i++) {
+        if (h.bull ? s.l[i] < h.stop : s.h[i] > h.stop) { st = 'Batal'; break; }
+        if (h.bull ? s.h[i] >= h.t2 : s.l[i] <= h.t2) { st = 'Target 2 tercapai'; break; }
+        if (h.bull ? s.h[i] >= h.t1 : s.l[i] <= h.t1) st = 'Target 1 tercapai';
+      }
+      h.status = st;
+    }
+    // Pilih: pola berjalan terbaru + dua pola selesai terbaru yang tidak saling tumpang tindih
+    const done = all.filter(h => h.done && h.pts[4].i >= n - 100).sort((a, b) => b.pts[4].i - a.pts[4].i);
+    const pick = [];
+    for (const h of done) { if (pick.length >= 2) break; if (pick.every(q => h.pts[4].i < q.pts[0].i || h.pts[0].i > q.pts[4].i)) pick.push(h); }
+    const live = all.filter(h => !h.done).sort((a, b) => b.pts[3].i - a.pts[3].i || a.err - b.err)[0];
+    const out = live ? [live, ...pick.filter(h => h.pts[4].i < live.pts[0].i || h.pts[4].i > live.pts[3].i)] : pick;
+    out.all = all; // semua pola yang ditemukan (untuk trade idea), out sendiri untuk tampilan
+    harmCache.set(s, out);
+    return out;
+  }
+
+  // ===== Trade idea beli: harga di PRZ bullish (PRZ Area) + bullish atau hidden bullish divergence aktif =====
+  function tradeIdea(s, prz, div) {
+    if (!prz || !prz.bull) return null;
+    const dvs = [div.regular, div.hidden].filter(Boolean);
+    if (!dvs.length) return null;
+    const n = s.c.length - 1, c = s.c[n];
+    const why = [];
+    let sc = 60;
+    if (div.regular) { sc += 15; why.push('div'); }
+    if (div.hidden) { sc += div.regular ? 5 : 10; why.push('hdiv'); }
+    if (dvs.some(d => d.confirmed)) sc += 5;
+    sc += Math.round(10 * Math.max(0, Math.min(1, 1 - prz.pos)));  // makin dekat batas bawah PRZ makin tinggi
+    const risk = c - prz.stop;
+    return { name: prz.name, score: Math.min(100, sc), entry: c, stop: prz.stop, t1: prz.t1, t2: prz.t2,
+      rr1: risk > 0 ? (prz.t1 - c) / risk : null, rr2: risk > 0 ? (prz.t2 - c) / risk : null,
+      lo: prz.lo, hi: prz.hi, dIdx: prz.dIdx, why, riskPct: risk / c * 100 };
+  }
+
+  // ===== PRZ Area: harga penutupan terakhir berada di dalam PRZ pola harmonik yang baru selesai =====
+  function przArea(s, p) {
+    const n = s.c.length - 1, c = s.c[n];
+    let best = null;
+    for (const h of computeHarmonics(s).all) {
+      if (!h.done || h.status === 'Batal') continue;
+      const D = h.pts[4];
+      if (n - D.i > p.przAge) continue;
+      if (h.hi / h.lo - 1 > p.przMaxWidth / 100) continue;       // PRZ terlalu lebar bukan zona yang berguna
+      // Di dalam PRZ, atau baru memantul sedikit (≤ przTol %) ke arah pembalikan
+      if (h.bull ? (c < h.lo || c > h.hi * (1 + p.przTol / 100)) : (c > h.hi || c < h.lo * (1 - p.przTol / 100))) continue;
+      const pos = h.hi > h.lo ? (c - h.lo) / (h.hi - h.lo) : 0.5; // 0 = batas bawah, 1 = batas atas (>1 / <0 = baru memantul keluar)
+      const cand = { name: h.name, bull: h.bull, lo: h.lo, hi: h.hi, dIdx: D.i, age: n - D.i, pos, stop: h.stop, t1: h.t1, t2: h.t2, err: h.err };
+      // utamakan pola bullish, lalu D terbaru, lalu rasio paling rapi
+      if (!best || (cand.bull && !best.bull) || (cand.bull === best.bull && (cand.dIdx > best.dIdx || (cand.dIdx === best.dIdx && cand.err < best.err)))) best = cand;
+    }
+    return best;
+  }
+
+  function analyze(s, p) {
+    const { c, l } = s;
+    const e = ema(c, p.emaLen);
+    const r = rsi(c, p.rsiLen);
+    const piv = pivotLows(l, p.pivL, p.pivR, p.provisional);
+    const div = findDivergence(l, r, piv, p);
+    const bdiv = findBearDivergence(s.h, r, pivotHighs(s.h, p.pivL, p.pivR, p.provisional), p);
+    div.bear = bdiv.bear; div.hbear = bdiv.hbear;
+    const st = emaState(c, l, e, p);
+    const last = c.length - 1;
+
+    let score = 0;
+    if (st.status === 'touch') score += 3;
+    else if (st.status === 'near') score += 1.5;
+    const d = div.regular || div.hidden;
+    if (div.regular) score += 2.5;
+    if (div.hidden) score += 2.5;
+    if (div.regular && div.hidden) score -= 2;
+    // Konfluensi: pivot kedua divergensi berada di zona EMA
+    let confluence = false;
+    for (const x of [div.regular, div.hidden]) {
+      if (x && e[x.i2] != null && Math.abs(x.low2 / e[x.i2] - 1) * 100 <= p.tol * 2) confluence = true;
+    }
+    if (confluence) score += 1.5;
+    if (st.slope != null && st.slope > 0) score += 0.5;
+    if (d && d.confirmed) score += 0.5;
+
+    let volRatio = null;
+    if (s.v && last >= 20) {
+      let sv = 0;
+      for (let j = last - 20; j < last; j++) sv += s.v[j] || 0;
+      if (sv > 0 && s.v[last] > 0) volRatio = s.v[last] / (sv / 20);
+    }
+    // Frequency Analyzer: tren FA dan harga (jendela faLen bar)
+    const fa = freqAnalyzer(s);
+    let lotPerTrade = null, faChg = null, pxChg = null;
+    if (fa) {
+      lotPerTrade = fa[last];
+      const from = Math.max(0, last - p.faLen + 1);
+      faChg = trendPct(fa, from, last);
+      pxChg = trendPct(c, from, last);
+    }
+    const prz = s.o ? przArea(s, p) : null;
+    const idea = prz ? tradeIdea(s, prz, div) : null;
+    return {
+      close: c[last], rsi: r[last], date: s.t[last], bars: c.length, volRatio,
+      lotPerTrade, faChg, pxChg, idea, prz,
+      ...st, div, confluence, score: Math.round(score * 10) / 10,
+      series: { e, r, fa }
+    };
+  }
+
+  // ===== Data contoh sintetis (deterministik) =====
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function synth(seed, knots, noise) {
+    const rand = rng(seed);
+    const pts = [];
+    for (let k = 0; k < knots.length - 1; k++) {
+      const [x0, y0] = knots[k], [x1, y1] = knots[k + 1];
+      for (let x = x0; x < x1; x++) {
+        const t = (x - x0) / (x1 - x0);
+        const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+        pts.push(y0 + (y1 - y0) * ease);
+      }
+    }
+    pts.push(knots[knots.length - 1][1]);
+    const t = [], o = [], h = [], l = [], c = [], v = [];
+    const d = new Date(Date.UTC(2025, 3, 1));
+    let prev = pts[0];
+    for (let i = 0; i < pts.length; i++) {
+      do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+      const base = pts[i] * (1 + (rand() - 0.5) * noise);
+      const op = prev * (1 + (rand() - 0.5) * noise * 0.6);
+      const cl = base;
+      const hi = Math.max(op, cl) * (1 + rand() * noise * 0.7);
+      const lo = Math.min(op, cl) * (1 - rand() * noise * 0.7);
+      t.push(d.toISOString().slice(0, 10));
+      o.push(+op.toFixed(0)); h.push(+hi.toFixed(0)); l.push(+lo.toFixed(0)); c.push(+cl.toFixed(0));
+      v.push(Math.round(5e6 + rand() * 2e7));
+      prev = cl;
+    }
+    return { t, o, h, l, c, v };
+  }
+
+  function demoDataset() {
+    const S = {};
+    // Koreksi ke EMA200 + hidden bullish divergence (setup lengkap)
+    S.DEMO1 = synth(118725, [[0, 1000], [230, 1900], [290, 2050], [311, 1803], [324, 1932], [337, 1828], [338, 1845]], 0.0136);
+    // Koreksi ke EMA200 + bullish divergence reguler (setup lengkap)
+    S.DEMO2 = synth(454778, [[0, 4000], [240, 6800], [290, 7100], [317, 6483], [326, 6697], [332, 6348], [335, 6459]], 0.0075);
+    // Tren turun dengan divergensi reguler, di bawah EMA200
+    S.DEMO3 = synth(2, [[0, 3000], [200, 2600], [300, 1900], [365, 1700]], 0.012);
+    // Mendekati EMA200 dari atas
+    S.DEMO4 = synth(93, [[0, 800], [250, 1400], [320, 1560], [362, 1440]], 0.025);
+    // Tren naik kuat, jauh di atas EMA200
+    S.DEMO5 = synth(1, [[0, 500], [200, 700], [360, 1150]], 0.012);
+    // Menyentuh EMA200 tanpa divergensi
+    S.DEMO6 = synth(777418, [[0, 9000], [240, 12500], [300, 13200], [349, 12244], [351, 12350]], 0.0133);
+    // Sudah jatuh di bawah EMA200
+    S.DEMO7 = synth(79, [[0, 2200], [260, 3100], [310, 3150], [350, 2650], [362, 2600]], 0.01);
+    // Mendekati EMA200 + hidden bullish divergence (siaga)
+    S.DEMO8 = synth(827963, [[0, 1500], [250, 2500], [290, 2700], [328, 2429], [335, 2507], [341, 2467], [343, 2465]], 0.0172);
+    return { generated: new Date().toISOString(), source: 'Data contoh sintetis', demo: true, series: S };
+  }
+
+  return { ema, rsi, pivotLows, pivotHighs, findDivergence, findBearDivergence, emaState, analyze, freqAnalyzer, trendPct, computeHarmonics, zigzag, harmMatch, HARM, DEFAULTS, demoDataset };
+})();
+
+
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ===== Cakupan saham ===== */
+const LQ45 = ['AADI','ADMR','ADRO','AKRA','AMMN','AMRT','ANTM','ASII','BBCA','BBNI','BBRI','BBTN','BMRI','BRPT','BUMI','CPIN','CUAN','DEWA','EMTK','ESSA','EXCL','GOTO','HRTA','ICBP','INCO','INDF','INDY','INKP','ISAT','ITMG','JPFA','KLBF','MAPI','MBMA','MDKA','MEDC','NCKL','PGAS','PGEO','PTBA','SMGR','TLKM','UNTR','UNVR','WIFI'];
+const KONGLO = {
+  'Barito (Prajogo)': ['BRPT','TPIA','BREN','CUAN','PTRO','CDIA'],
+  'Salim': ['INDF','ICBP','IMAS','DNET','LSIP','SIMP','DCII'],
+  'Sinar Mas': ['DSSA','SMMA','INKP','TKIM','SMAR','BSDE','DUTI','DMAS','GEMS','MORA'],
+  'Djarum': ['BBCA','TOWR','BELI','SSIA'],
+  'Astra': ['ASII','UNTR','AALI','AUTO','ASGR'],
+  'Bakrie': ['BUMI','BRMS','DEWA','ENRG','BNBR','UNSP','VKTR'],
+  'Adaro/Thohir': ['AADI','ADRO','ADMR','ESSA'],
+  'Saratoga/Merdeka': ['SRTG','MDKA','MBMA','EMAS'],
+  'Harita': ['NCKL','CITA'],
+  'Medco': ['MEDC','AMMN'],
+  'Agung Sedayu': ['PANI','CBDK'],
+  'Lippo': ['LPKR','MLPL','MLPT','SILO'],
+  'Emtek': ['EMTK','SCMA','BUKA'],
+  'CT Corp': ['MEGA','BBHI'],
+  'Mayapada': ['MAYA','SRAJ'],
+  'Indika': ['INDY'],
+  'Happy Hapsoro': ['RAJA','RATU'],
+  'Low Tuck Kwong': ['BYAN']
+};
+const GROUP_OF = {};
+for (const t of LQ45) (GROUP_OF[t] ||= []).push('LQ45');
+for (const [g, list] of Object.entries(KONGLO)) for (const t of list) (GROUP_OF[t] ||= []).push(g);
+const KONGLO_SET = new Set(Object.values(KONGLO).flat());
+const SECTORS = {
+  'Energi': {
+    'Batu bara': ['ADRO','AADI','ADMR','PTBA','ITMG','BUMI','BYAN','INDY','HRUM','GEMS','DSSA','MBAP','ABMM','TOBA','DOID','KKGI','CUAN'],
+    'Minyak & gas': ['MEDC','PGAS','ENRG','AKRA','ELSA','RAJA','RATU','ESSA','PTRO'],
+    'Listrik & EBT': ['PGEO','BREN','ARKO','KEEN','POWR']
+  },
+  'Komoditas': {
+    'Logam & mineral': ['ANTM','INCO','MDKA','MBMA','NCKL','TINS','BRMS','PSAB','EMAS','ARCI','AMMN','CITA','DKFT'],
+    'Perkebunan sawit': ['AALI','LSIP','SIMP','SMAR','TAPG','DSNG','SSMS','BWPT','STAA','TBLA']
+  }
+};
+const SECTOR_OF = {};
+for (const [sec, subs] of Object.entries(SECTORS)) for (const [sub, list] of Object.entries(subs)) for (const t of list) (SECTOR_OF[t] ||= []).push({ sec, sub });
+const sectorSet = (sec) => new Set(Object.values(SECTORS[sec] || {}).flat());
+const subList = (sub) => { for (const subs of Object.values(SECTORS)) if (subs[sub]) return subs[sub]; return []; };
+let META = null; // profil BEI: { KODE: { n: nama, s: sektor, ss: subsektor, i: industri, si: subindustri, b: papan } }
+const sectorLabel = (t) => META && META[t] ? META[t].ss : (SECTOR_OF[t] || []).map(x => x.sub).join(', ');
+const groupsOf = (t) => GROUP_OF[t] || (/^DEMO/.test(t) ? ['Data contoh'] : (META || SECTOR_OF[t] ? [] : ['Lainnya']));
+function universeList(u) {
+  if (u === 'lq45') return LQ45;
+  if (u === 'konglo') return [...KONGLO_SET];
+  if (u.startsWith('g:')) return KONGLO[u.slice(2)] || [];
+  if (u.startsWith('s:')) return META ? Object.keys(META).filter(t => META[t].s === u.slice(2)) : [...sectorSet(u.slice(2))];
+  if (u.startsWith('ss:')) return META ? Object.keys(META).filter(t => META[t].ss === u.slice(3)) : subList(u.slice(3));
+  return null;
+}
+
+
+/* ===== Utilitas ===== */
+const $ = (id) => document.getElementById(id);
+const nfP = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtPrice = (x) => x == null || !isFinite(x) ? '–' : (x < 100 ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(x) : nfP.format(x));
+const fmtPct = (x, d = 1) => { if (x == null || !isFinite(x)) return '–'; const f = d === 2 ? nf2 : nf1; const z = Math.abs(x) < (d === 2 ? 0.005 : 0.05); return z ? f.format(0) + '%' : (x > 0 ? '+' : '') + f.format(x) + '%'; };
+const fmtDate = (s) => { if (!s) return '–'; const d = new Date(s + 'T00:00:00Z'); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const icon = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
+const hue = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+// Ikon sektor orisinal (bukan logo emiten): warna = kategori, lencana = glyph kategori
+const CATS = {
+  coal: { name: 'Batu bara', h: 210, sat: 12, l: 26 }, oil: { name: 'Minyak & gas', h: 192, sat: 70, l: 30 },
+  power: { name: 'Listrik & EBT', h: 36, sat: 95, l: 38 }, metal: { name: 'Logam & mineral', h: 42, sat: 62, l: 34 },
+  palm: { name: 'Perkebunan sawit', h: 146, sat: 52, l: 32 }, bank: { name: 'Bank', h: 216, sat: 66, l: 38 },
+  fin: { name: 'Keuangan & investasi', h: 262, sat: 46, l: 44 }, telco: { name: 'Telekomunikasi & menara', h: 330, sat: 58, l: 42 },
+  tech: { name: 'Teknologi & media', h: 234, sat: 50, l: 48 }, cons: { name: 'Konsumer & ritel', h: 22, sat: 78, l: 46 },
+  health: { name: 'Kesehatan', h: 178, sat: 70, l: 32 }, prop: { name: 'Properti & kawasan', h: 300, sat: 18, l: 40 },
+  ind: { name: 'Industri, otomotif & bahan', h: 205, sat: 18, l: 42 }, trans: { name: 'Transportasi & logistik', h: 188, sat: 34, l: 36 }, other: { name: 'Lainnya', h: 200, sat: 8, l: 46 }
+};
+const SUB_CAT = { 'Batu bara': 'coal', 'Minyak & gas': 'oil', 'Listrik & EBT': 'power', 'Logam & mineral': 'metal', 'Perkebunan sawit': 'palm' };
+const CAT_OF = {};
+for (const [c, list] of Object.entries({
+  bank: 'BBCA BBRI BMRI BBNI BBTN BBHI MEGA MAYA', fin: 'SMMA SRTG BNBR DNET MLPL',
+  telco: 'TLKM ISAT EXCL TOWR MORA WIFI', tech: 'GOTO BUKA BELI EMTK SCMA DCII MLPT ASGR',
+  cons: 'ICBP INDF UNVR CPIN JPFA AMRT MAPI HRTA', health: 'KLBF SILO SRAJ',
+  prop: 'BSDE DMAS DUTI LPKR PANI CBDK SSIA', ind: 'ASII AUTO UNTR IMAS SMGR INKP TKIM BRPT TPIA CDIA VKTR',
+  coal: 'DEWA', palm: 'UNSP'
+})) for (const t of list.split(' ')) CAT_OF[t] = c;
+function catFromMeta(m) {
+  const s = m.s || '', ss = m.ss || '', i = m.i || '', si = m.si || '';
+  if (s === 'Energi') return /Batu Bara/.test(i) && !/Jasa/.test(i) ? 'coal' : /Alternatif/.test(ss) ? 'power' : 'oil';
+  if (s === 'Barang Baku') return /Logam|Mineral|Emas|Tambang/i.test(i + si) ? 'metal' : 'ind';
+  if (s === 'Barang Konsumen Primer') return /Perkebunan/i.test(si) ? 'palm' : 'cons';
+  if (s === 'Barang Konsumen Non-Primer') return 'cons';
+  if (s === 'Kesehatan') return 'health';
+  if (s === 'Keuangan') return /^Bank/.test(ss) ? 'bank' : 'fin';
+  if (s === 'Properti & Real Estat') return 'prop';
+  if (s === 'Teknologi') return 'tech';
+  if (s === 'Infrastruktur') return /Telekomunikasi/.test(ss) ? 'telco' : /Utilitas/.test(ss) && /Listrik/i.test(i + si) ? 'power' : 'ind';
+  if (s === 'Transportasi & Logistik') return 'trans';
+  if (s === 'Perindustrian') return 'ind';
+  return 'other';
+}
+const catOf = (t) => (META && META[t] ? catFromMeta(META[t]) : null) || (SECTOR_OF[t] && SUB_CAT[SECTOR_OF[t][0].sub]) || CAT_OF[t] || 'other';
+const catColor = (c, t) => { const k = CATS[c]; const dl = t ? ((hue(t) % 3) - 1) * 5 : 0; return `hsl(${k.h} ${k.sat}% ${k.l + dl}%)`; };
+const logo = (t) => { const c = catOf(t); return `<span class="logo" style="--c:${catColor(c, t)}" title="${esc(CATS[c].name)}" aria-hidden="true"><span class="lt">${esc(t.slice(0, 4))}</span><span class="lb"><svg><use href="#c-${c}"/></svg></span></span>`; };
+const cls = (x) => x > 0 ? 'up' : x < 0 ? 'down' : 'flat';
+
+const STATUS = {
+  touch: { label: 'Sentuh EMA', cls: 't-touch', ord: 5 },
+  near: { label: 'Dekati EMA', cls: 't-near', ord: 4 },
+  above: { label: 'Di atas EMA', cls: 't-above', ord: 3 },
+  break: { label: 'Tembus bawah', cls: 't-break', ord: 2 },
+  below: { label: 'Di bawah EMA', cls: 't-below', ord: 1 },
+  nodata: { label: 'Data kurang', cls: 't-nodata', ord: 0 }
+};
+const DIVTYPES = [
+  { k: 'any', label: 'Semua divergensi' }, { k: 'regular', label: 'Bullish div' }, { k: 'hidden', label: 'Hidden bullish' },
+  { k: 'bear', label: 'Bearish div' }, { k: 'hbear', label: 'Hidden bearish' }
+];
+const divMatch = (r, k) => !!r.div && (k === 'any' ? !!(r.div.regular || r.div.hidden || r.div.bear || r.div.hbear) : !!r.div[k]);
+const SIGNALS = [
+  { k: 'idea', label: 'Trade idea', test: r => !!r.idea },
+  { k: 'prz', label: 'PRZ Area', test: r => !!r.prz },
+  { k: 'touch', label: 'Sentuh EMA200', test: r => r.status === 'touch' },
+  { k: 'near', label: 'Dekati EMA200', test: r => r.status === 'near' },
+  { k: 'div', label: 'Divergensi', test: r => divMatch(r, state.divType) },
+  { k: 'all', label: 'Semua', test: () => true }
+];
+const SORTS = [
+  { k: 'score', label: 'Skor sinyal', dir: -1 },
+  { k: 'chg', label: 'Perubahan harian', dir: -1 },
+  { k: 'distAbs', label: 'Terdekat ke EMA', dir: 1 },
+  { k: 'rsi', label: 'RSI terendah', dir: 1 },
+  { k: 'volRatio', label: 'Volume relatif', dir: -1 },
+  { k: 'ticker', label: 'Kode A–Z', dir: 1 }
+];
+
+/* ===== Penyimpanan per peramban ===== */
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function idb() {
+  return new Promise((res, rej) => {
+    try { const rq = indexedDB.open('screener-ihsg', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }
+    catch (e) { rej(e); }
+  });
+}
+async function idbGet(key) { try { const db = await idb(); return await new Promise((res) => { const rq = db.transaction('kv').objectStore('kv').get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch { return null; } }
+async function idbSet(key, val) { try { const db = await idb(); await new Promise((res) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = res; tx.onerror = res; }); return true; } catch { return false; } }
+
+/* ===== Status aplikasi ===== */
+const state = {
+  data: null, origin: '', results: [], byT: {}, maxDate: null,
+  params: (() => { const q = Object.assign({}, Engine.DEFAULTS, LS.get('scr.params') || {}); for (const k of ['hfMin', 'lvMax', 'faRise', 'ideaAge', 'ideaMinAge', 'ideaStopAtr', 'ideaHdiv', 'ideaRR1', 'ideaRR2', 'ideaRsiOs', 'ideaMinVal']) delete q[k]; return q; })(),
+  signal: 'idea', universe: LS.get('scr.universe') || 'all', q: '',
+  sort: LS.get('scr.sort') || 'score', tab: 'sinyal', selected: null, detailOpen: false,
+  listLimit: 150, tf: LS.get('scr.tf') || '1d', divType: LS.get('scr.divType') || 'any', showFVG: LS.get('scr.fvg') !== false, showHarm: LS.get('scr.harm') !== false, watch: LS.get('scr.watch') || [], msg: null
+};
+
+/* ===== Impor data ===== */
+function cleanSeries(s) {
+  const n = Math.min(s.t.length, s.c.length);
+  const out = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  for (let i = 0; i < n; i++) {
+    const c = +s.c[i];
+    if (!isFinite(c) || c <= 0) continue;
+    const o = isFinite(+s.o?.[i]) && +s.o[i] > 0 ? +s.o[i] : c;
+    const h = isFinite(+s.h?.[i]) && +s.h[i] > 0 ? +s.h[i] : Math.max(o, c);
+    const l = isFinite(+s.l?.[i]) && +s.l[i] > 0 ? +s.l[i] : Math.min(o, c);
+    out.t.push(String(s.t[i]).slice(0, 10)); out.o.push(o); out.h.push(h); out.l.push(l); out.c.push(c); out.v.push(+s.v?.[i] || 0);
+  }
+  return out;
+}
+function validateDataset(d) {
+  if (d && d.fmt === 'summary-v1' && d.R && typeof d.R === 'object') {
+    return { summary: true, generated: d.generated || null, source: d.source || 'Yahoo Finance & BEI', asof: d.asof || null, hasFreq: !!d.hasFreq,
+      buckets: d.buckets || 64, R: d.R, meta: d.meta || null, series: {}, demo: false };
+  }
+  if (d && d.fmt === 'delta-v1' && d.S && typeof d.S === 'object') {
+    const series = {};
+    for (const [k, j] of Object.entries(d.S)) { try { const s = decodeTF(j, '1d'); if (s.c.length) series[k] = s; } catch {} }
+    if (!Object.keys(series).length) throw new Error('Tidak ada deret harga yang valid di berkas ini.');
+    if (d.FQ && Array.isArray(d.FQ.d) && d.FQ.S) {
+      for (const [k, f] of Object.entries(d.FQ.S)) {
+        const s = series[k]; if (!s || !Array.isArray(f.f)) continue;
+        const pos = new Map(d.FQ.d.map((dd, i) => [dd, i]));
+        s.fq = s.t.map(t => { const i = pos.get(t); return i == null || f.f[i] == null ? null : f.f[i]; });
+        s.iv = s.t.map(t => { const i = pos.get(t); return i == null || f.v[i] == null ? null : f.v[i] * 100; });
+      }
+    }
+    return { generated: d.generated || null, source: d.source || 'Berkas', asof: d.asof || null, hasFreq: !!d.FQ, meta: d.meta || null, demo: false, series };
+  }
+  if (!d || typeof d !== 'object' || !d.series || typeof d.series !== 'object') throw new Error('Struktur JSON tidak dikenali. Gunakan data.json hasil skrip ambil_data.py.');
+  const series = {};
+  for (const [k, s] of Object.entries(d.series)) {
+    if (!s || !Array.isArray(s.t) || !Array.isArray(s.c)) continue;
+    const cs = cleanSeries(s);
+    if (cs.c.length) series[k.toUpperCase().replace(/\.JK$/, '')] = cs;
+  }
+  if (!Object.keys(series).length) throw new Error('Tidak ada deret harga yang valid di berkas ini.');
+  return { generated: d.generated || null, source: d.source || 'Berkas', demo: !!d.demo, series };
+}
+function parseCSV(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(x => x.trim());
+  if (lines.length < 2) throw new Error('CSV kosong');
+  const delim = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+  const head = lines[0].split(delim).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+  const idx = (names) => head.findIndex(h => names.includes(h));
+  const iT = idx(['time', 'date', 'datetime', 'tanggal']);
+  const iO = idx(['open']), iH = idx(['high']), iL = idx(['low']), iC = idx(['close']), iV = idx(['volume', 'vol']);
+  if (iT < 0 || iC < 0) throw new Error('kolom tanggal/close tidak ditemukan');
+  const rows = [];
+  for (let r = 1; r < lines.length; r++) {
+    const f = lines[r].split(delim).map(x => x.trim().replace(/^"|"$/g, ''));
+    let t = f[iT];
+    if (/^\d{9,13}$/.test(t)) { const n = +t; t = new Date(n > 1e11 ? n : n * 1000).toISOString().slice(0, 10); } else t = t.slice(0, 10);
+    const c = parseFloat(f[iC]);
+    if (!isFinite(c)) continue;
+    rows.push([t, parseFloat(f[iO]), parseFloat(f[iH]), parseFloat(f[iL]), c, iV >= 0 ? parseFloat(f[iV]) : 0]);
+  }
+  rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const s = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  let prev = null;
+  for (const r of rows) { if (r[0] === prev) continue; prev = r[0]; s.t.push(r[0]); s.o.push(r[1]); s.h.push(r[2]); s.l.push(r[3]); s.c.push(r[4]); s.v.push(r[5]); }
+  return cleanSeries(s);
+}
+function tickerFromName(name) {
+  const base = name.replace(/\.[^.]+$/, '').toUpperCase();
+  let m = base.match(/IDX[_:\-\s]+([A-Z0-9]{3,5})/);
+  if (m) return m[1];
+  m = base.match(/^([A-Z0-9]{3,5})(?:\.JK)?\b/);
+  return m ? m[1] : null;
+}
+async function handleFiles(files) {
+  const list = [...files];
+  if (!list.length) return;
+  try {
+    const json = list.find(f => /\.json$/i.test(f.name));
+    if (json) {
+      const d = validateDataset(JSON.parse(await json.text()));
+      await setData(d, `Berkas ${json.name}`, true);
+      state.msg = { ok: true, text: `${Object.keys(d.series).length} saham dimuat dari ${json.name}.` };
+      toast('Data dimuat'); render(); return;
+    }
+    const base = state.data && !state.data.demo && !state.data.summary ? { ...state.data, series: { ...state.data.series } } : { generated: null, source: 'CSV', series: {} };
+    const added = [], failed = [];
+    for (const f of list) {
+      const t = tickerFromName(f.name);
+      if (!t) { failed.push(`${f.name} (kode saham tidak terbaca dari nama berkas)`); continue; }
+      try { base.series[t] = parseCSV(await f.text()); added.push(t); } catch (e) { failed.push(`${f.name} (${e.message})`); }
+    }
+    if (added.length) { base.generated = new Date().toISOString(); base.demo = false; await setData(base, 'CSV yang Anda muat', true); }
+    state.msg = added.length
+      ? { ok: true, text: `${added.length} CSV dimuat: ${added.join(', ')}.` + (failed.length ? ` Gagal: ${failed.join('; ')}.` : '') }
+      : { ok: false, text: `Tidak ada CSV yang bisa dibaca. ${failed.join('; ')}.` };
+    if (added.length) toast(`${added.length} saham dimuat`);
+    render();
+  } catch (e) {
+    state.msg = { ok: false, text: e.message || 'Berkas tidak bisa dibaca.' };
+    render();
+  }
+}
+
+async function setData(d, origin, persist) {
+  state.data = d; state.origin = origin;
+  META = d.meta || null; uniCache.key = null;
+  if (persist) await idbSet('dataset', d);
+  if (d.demo) state.universe = 'all';
+  runScreen();
+}
+
+/* ===== Penyaringan ===== */
+const paramsAreDefault = () => Object.keys(Engine.DEFAULTS).every(k => k === 'faMa' || state.params[k] === Engine.DEFAULTS[k]);
+function expandResult(t, x) {
+  const div = {};
+  for (const k of ['regular', 'hidden', 'bear', 'hbear']) if (x.dv && x.dv[k] != null) div[k] = { type: k, confirmed: !!x.dv[k] };
+  return { ticker: t, close: x.c, chg: x.ch, chgAbs: x.ca, date: x.d, bars: x.b, status: x.s, dist: x.di, distAbs: x.di == null ? null : Math.abs(x.di),
+    ema: x.e, slope: x.sl, rsi: x.r, volRatio: x.v, score: x.sc ?? -1, idea: x.id ? { name: x.id.n, score: x.id.sc, entry: x.id.en, stop: x.id.sl, t1: x.id.t1, t2: x.id.t2, rr1: x.id.r1, rr2: x.id.r2, lo: x.id.lo, hi: x.id.hi, dDate: x.id.dd, why: x.id.w || [], riskPct: x.id.rp } : null,
+    prz: x.pz ? { name: x.pz.n, bull: !!x.pz.b, lo: x.pz.lo, hi: x.pz.hi, dDate: x.pz.dd, pos: x.pz.ps, stop: x.pz.sl, t1: x.pz.t1, t2: x.pz.t2 } : null,
+    faChg: x.fc ?? null, pxChg: x.pc ?? null, lotPerTrade: x.lp ?? null, touchAge: x.ta ?? null, div };
+}
+let fullLoading = false;
+async function ensureAllDaily() {
+  if (!state.data.summary || state.data.allLoaded || fullLoading) return;
+  fullLoading = true;
+  const n = state.data.buckets || 64;
+  let done = 0;
+  const idx = [...Array(n).keys()];
+  const work = async () => { while (idx.length) { const b = idx.shift(); await loadBucket('1d', b); done++; if (done % 8 === 0) toast(`Menghitung ulang dengan parameter Anda… ${Math.round(done / n * 100)}%`); } };
+  await Promise.all([work(), work(), work(), work()]);
+  state.data.allLoaded = true; fullLoading = false;
+  runScreen(); detailKey = ''; render();
+  toast('Penyaringan ulang selesai');
+}
+function runScreen() {
+  const p = state.params, res = [];
+  if (state.data.summary && (paramsAreDefault() || !state.data.allLoaded)) {
+    for (const [t, x] of Object.entries(state.data.R)) res.push(expandResult(t, x));
+    state.results = res;
+    state.ver = (state.ver || 0) + 1;
+    state.byT = Object.fromEntries(res.map(r => [r.ticker, r]));
+    state.maxDate = state.data.asof || res.map(r => r.date).filter(Boolean).sort().pop() || null;
+    if (state.selected && !state.byT[state.selected]) state.selected = null;
+    if (!paramsAreDefault()) ensureAllDaily();
+    return;
+  }
+  for (const [t, s] of Object.entries(state.data.series)) {
+    const n = s.c.length;
+    const chg = n > 1 ? (s.c[n - 1] / s.c[n - 2] - 1) * 100 : null;
+    const chgAbs = n > 1 ? s.c[n - 1] - s.c[n - 2] : null;
+    if (n < p.emaLen + 5) { res.push({ ticker: t, status: 'nodata', close: s.c[n - 1], date: s.t[n - 1], score: -1, div: {}, bars: n, chg, chgAbs }); continue; }
+    const a = Engine.analyze(s, p);
+    a.ticker = t; a.chg = chg; a.chgAbs = chgAbs; a.distAbs = a.dist == null ? null : Math.abs(a.dist);
+    res.push(a);
+  }
+  state.results = res;
+  state.ver = (state.ver || 0) + 1;
+  state.byT = Object.fromEntries(res.map(r => [r.ticker, r]));
+  state.maxDate = res.map(r => r.date).filter(Boolean).sort().pop() || null;
+  if (state.selected && !state.byT[state.selected]) state.selected = null;
+}
+const uniCache = { key: null, set: null };
+function inUniverse(t) {
+  if (uniCache.key !== state.universe) { const l = universeList(state.universe); uniCache.key = state.universe; uniCache.set = l ? new Set(l) : null; }
+  return uniCache.set ? uniCache.set.has(t) : true;
+}
+function universeLabel(u) {
+  if (u === 'all') return 'Semua saham';
+  if (u === 'lq45') return 'LQ45';
+  if (u === 'konglo') return 'Semua konglomerasi';
+  if (u.startsWith('g:')) return 'Grup ' + u.slice(2);
+  if (u.startsWith('s:')) return 'Sektor ' + u.slice(2);
+  if (u.startsWith('ss:')) return u.slice(3);
+  return u;
+}
+function sortRows(rows) {
+  const s = SORTS.find(x => x.k === state.sort) || SORTS[0];
+  const k = s.k, dir = s.dir, ideaSort = k === 'score' && state.signal === 'idea', przSort = k === 'score' && state.signal === 'prz';
+  const val = (r) => k === 'ticker' ? r.ticker : ideaSort ? r.idea?.score : przSort ? (r.prz ? (r.prz.bull ? 2 : 0) + (r.prz.bull ? 1 - r.prz.pos : r.prz.pos) : -1) : r[k];
+  return rows.sort((a, b) => {
+    const x = val(a), y = val(b);
+    if (x == null && y == null) return a.ticker.localeCompare(b.ticker);
+    if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === 'string') return x.localeCompare(y) * dir;
+    return (x - y) * dir || a.ticker.localeCompare(b.ticker);
+  });
+}
+function visibleRows() {
+  const sig = SIGNALS.find(s => s.k === state.signal) || SIGNALS[SIGNALS.length - 1];
+  const q = state.q.trim().toUpperCase();
+  const hit = (t) => !q || t.includes(q) || (META && META[t] && META[t].n.toUpperCase().includes(q));
+  return sortRows(state.results.filter(r => inUniverse(r.ticker) && sig.test(r) && hit(r.ticker)));
+}
+
+/* ===== Komponen ===== */
+function subtitle(t) { return META && META[t] ? [META[t].n, ...groupsOf(t)].filter(Boolean).join(' · ') : ([...groupsOf(t), sectorLabel(t)].filter(Boolean).join(' · ') || '–'); }
+const IDEA_WHY = { ema: 'PRZ bertemu EMA200', trend: 'harga di atas EMA200', div: 'bullish divergence RSI', hdiv: 'hidden bullish divergence RSI', os: 'RSI jenuh jual di D lalu berbalik naik', conf: 'candle terakhir menguat', fa: 'Frequency Analyzer naik', bounce: 'pantulan di bawah EMA200 (EMA200 di atas target 1)' };
+const ideaWhy = (w) => { const t = (w || []).map(k => IDEA_WHY[k]).filter(Boolean).join(', '); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+function badges(r) {
+  const out = [];
+  if (r.idea) out.push(`<span class="tag t-full">Beli · ${esc(r.idea.name)}</span>`);
+  if (r.prz) out.push(`<span class="tag ${r.prz.bull ? 't-reg' : 't-bear'}">PRZ · ${r.prz.bull ? 'Bullish' : 'Bearish'} ${esc(r.prz.name)}</span>`);
+  const st = STATUS[r.status];
+  out.push(`<span class="tag ${st.cls}">${st.label}</span>`);
+  if (r.div?.regular) out.push(`<span class="tag t-reg">Bullish div${r.div.regular.confirmed ? '' : '*'}</span>`);
+  if (r.div?.hidden) out.push(`<span class="tag t-hid">Hidden${r.div.hidden.confirmed ? '' : '*'}</span>`);
+  if (r.div?.bear) out.push(`<span class="tag t-bear">Bearish div${r.div.bear.confirmed ? '' : '*'}</span>`);
+  if (r.div?.hbear) out.push(`<span class="tag t-hbear">Hidden bear${r.div.hbear.confirmed ? '' : '*'}</span>`);
+  return out.join('');
+}
+function rowHTML(r) {
+  const stale = !state.data.demo && state.maxDate && r.date && (Date.parse(state.maxDate) - Date.parse(r.date)) > 4 * 864e5;
+  return `<button type="button" class="row" data-t="${esc(r.ticker)}" aria-current="${r.ticker === state.selected}">
+    ${logo(r.ticker)}
+    <span class="rmain">
+      <span class="rt">${esc(r.ticker)}${stale ? `<span class="stale" title="Data terakhir ${esc(fmtDate(r.date))}">lama</span>` : ''}</span>
+      <span class="rs">${esc(subtitle(r.ticker))}</span>
+      <span class="rbadges">${badges(r)}</span>
+    </span>
+    <span class="rprice num"><b>${fmtPrice(r.close)}</b><span class="chg ${cls(r.chg)}">${fmtPct(r.chg, 2)}</span></span>
+  </button>`;
+}
+let toastTimer = null;
+function toast(text) {
+  $('toastRoot').innerHTML = `<div class="toast" role="status">${esc(text)}</div>`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toastRoot').innerHTML = ''; }, 2200);
+}
+function openSheet(title, groups, current, onPick) {
+  const root = $('sheetRoot');
+  root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><h3>${esc(title)}</h3>
+    ${groups.map(g => `${g.label ? `<div class="grp">${esc(g.label)}</div>` : ''}${g.items.map(it => `<button type="button" class="opt" role="menuitemradio" aria-checked="${it.v === current}" data-v="${esc(it.v)}"><span>${esc(it.l)}${it.n != null ? ` <small>· ${it.n}</small>` : ''}</span><span class="r"></span></button>`).join('')}`).join('')}
+  </div></div>`;
+  const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  $('scrim').addEventListener('click', (e) => {
+    if (e.target.id === 'scrim') return close();
+    const b = e.target.closest('.opt'); if (!b) return;
+    close(); onPick(b.dataset.v);
+  });
+  root.querySelector('.opt[aria-checked="true"]')?.focus() || root.querySelector('.opt')?.focus();
+}
+
+/* ===== Tampilan: Sinyal ===== */
+let listKey = '';
+function renderSinyal() {
+  const lk = [state.signal, state.divType, state.universe, state.q, state.sort, state.ver].join('|');
+  if (lk !== listKey) { listKey = lk; state.listLimit = 150; }
+  const d = state.data;
+  const base = state.results.filter(r => inUniverse(r.ticker));
+  const cnt = (k) => base.filter(SIGNALS.find(s => s.k === k).test).length;
+
+  let notice = '';
+  if (d.demo) notice = `<div class="banner">${icon('info')}<span><b>Data contoh sintetis.</b> DEMO1–DEMO8 bukan harga riil. <a href="#data">Muat data riil</a></span></div>`;
+  $('noticeSlot').innerHTML = notice;
+
+  $('hero').innerHTML = `
+    <div class="lbl">${d.demo ? 'Data contoh' : 'Data per ' + esc(fmtDate(state.maxDate))} · ${esc(universeLabel(state.universe))}</div>
+    <div class="big num">${cnt('idea')} <small>trade idea beli dari ${base.length} saham</small></div>
+    <div class="minis">
+      <button type="button" class="mini" data-sig="near"><b class="num">${cnt('near')}</b><span>Dekati EMA200</span></button>
+      <button type="button" class="mini" data-sig="touch"><b class="num">${cnt('touch')}</b><span>Sentuh EMA200</span></button>
+      <button type="button" class="mini" data-sig="div" data-dt="regular"><b class="num">${base.filter(r => divMatch(r, 'regular')).length}</b><span>Bullish div</span></button>
+    </div>`;
+
+  $('sigChips').innerHTML = SIGNALS.map(s => {
+    const isDiv = s.k === 'div';
+    const label = isDiv ? (DIVTYPES.find(x => x.k === state.divType) || DIVTYPES[0]).label.replace('Semua divergensi', 'Divergensi') : s.label;
+    return `<button type="button" class="chip" data-sig="${s.k}" aria-pressed="${state.signal === s.k}"${isDiv ? ' aria-haspopup="dialog"' : ''}>${esc(label)}<span class="c num">${cnt(s.k)}</span>${isDiv ? `<svg class="i"><use href="#i-down"/></svg>` : ''}</button>`;
+  }).join('');
+  if (state.revealChip) { state.revealChip = false; const c = $('sigChips').querySelector('[aria-pressed="true"]'); if (c) { const el = $('sigChips'); el.scrollTo({ left: c.offsetLeft - (el.clientWidth - c.offsetWidth) / 2 - el.offsetLeft, behavior: 'smooth' }); } }
+  requestAnimationFrame(updateChipArrows);
+  $('uniLabel').textContent = universeLabel(state.universe);
+  $('sortLabel').textContent = (SORTS.find(s => s.k === state.sort) || SORTS[0]).label;
+
+  const rows = visibleRows();
+  if (!rows.length) {
+    const sig = SIGNALS.find(s => s.k === state.signal);
+    let why = state.q ? 'Tidak ada kode yang cocok dengan pencarian.' : 'Coba cakupan lain, pilih “Semua”, atau longgarkan parameter di menu Data.';
+    if (!state.q && sig.k === 'idea') {
+      const base = state.results.filter(r => inUniverse(r.ticker) && r.ema != null), ab = base.filter(r => r.close >= r.ema).length;
+      why = `Per ${esc(fmtDate(state.maxDate))} belum ada saham yang berada di PRZ bullish sekaligus punya bullish atau hidden bullish divergence. Pantau daftar PRZ Area: saham di sana masuk ke Trade idea begitu divergensinya muncul.`;
+    }
+    $('list').innerHTML = `<div class="empty">${icon('radar')}<b>Tidak ada saham “${esc(sig.label)}”</b><span>${why}</span></div>`;
+  } else {
+    const shown = rows.slice(0, state.listLimit);
+    $('list').innerHTML = shown.map(rowHTML).join('') + (rows.length > shown.length ? `<button type="button" class="more" id="btnMore">Tampilkan ${Math.min(150, rows.length - shown.length)} lagi · ${rows.length - shown.length} tersisa</button>` : '');
+  }
+
+  const ul = universeList(state.universe);
+  const missing = ul && !d.demo ? ul.filter(t => !state.byT[t]).sort() : [];
+  $('coverage').hidden = !missing.length;
+  $('coverage').textContent = missing.length ? `Belum ada datanya (${missing.length}): ${missing.join(', ')}.` : '';
+}
+
+/* ===== Tampilan: Watchlist ===== */
+function renderWatchlist() {
+  const rows = sortRows(state.watch.map(t => state.byT[t]).filter(Boolean));
+  const q = state.q.trim().toUpperCase();
+  const shown = rows.filter(r => !q || r.ticker.includes(q));
+  $('wlCount').textContent = state.watch.length ? `${state.watch.length} saham` : '';
+  const missing = state.watch.filter(t => !state.byT[t]);
+  $('wlList').innerHTML = shown.length
+    ? shown.map(rowHTML).join('') + (missing.length ? `<div class="coverage" style="padding:10px 14px">Tidak ada di data saat ini: ${esc(missing.join(', '))}</div>` : '')
+    : `<div class="empty">${icon('star')}<b>Watchlist masih kosong</b><span>Buka saham mana pun lalu ketuk bintang di pojok kanan atas untuk menyimpannya di sini.</span></div>`;
+}
+
+/* ===== Tampilan: Data ===== */
+function renderData() {
+  const d = state.data;
+  const n = d.summary ? Object.keys(d.R).length : Object.keys(d.series).length;
+  $('dataStats').innerHTML = `
+    <div><span>Sumber</span><b>${esc(d.demo ? 'Data contoh' : state.origin)}</b></div>
+    <div><span>Jumlah saham</span><b class="num">${n}</b></div>
+    <div><span>Data s.d.</span><b>${esc(fmtDate(state.maxDate))}</b></div>`;
+  $('dataMsg').innerHTML = state.msg ? `<div class="banner ${state.msg.ok ? 'ok' : 'err'}">${icon('info')}<span>${esc(state.msg.text)}</span></div>` : '';
+  $('btnDemo').hidden = !!d.demo;
+  $('btnReal').hidden = !(d.demo && state.siteData);
+}
+
+/* ===== Tampilan: Panduan ===== */
+function renderPanduan() {
+  const p = state.params;
+  const items = [
+    ['Sentuh EMA' + p.emaLen, `Dalam ${p.touchWindow} bar terakhir, low turun ke EMA (≤ EMA + ${nf1.format(p.tol)}%) dan close bertahan di atas EMA − ${nf1.format(p.tol)}%. Sebelumnya, minimal 70% close dalam ${p.lookback} bar ada di atas EMA dan pernah berjarak ≥ ${nf1.format(p.approachPct)}%.`],
+    ['Dekati EMA' + p.emaLen, `Close masih 0–${nf1.format(p.nearPct)}% di atas EMA, datang dari atas, dan lebih rendah daripada 5 bar lalu.`],
+    ['Bullish divergence', `Low pivot terakhir lebih rendah daripada pivot sebelumnya, tetapi RSI(${p.rsiLen}) lebih tinggi (selisih ≥ ${nf1.format(p.minRsiDiff)} poin). Sinyal pembalikan.`],
+    ['Hidden bullish', `Low pivot terakhir lebih tinggi, tetapi RSI(${p.rsiLen}) lebih rendah. Sinyal kelanjutan tren naik, cocok untuk pantulan EMA200.`],
+    ['Bearish divergence', `High pivot terakhir lebih tinggi daripada pivot sebelumnya, tetapi RSI(${p.rsiLen}) lebih rendah. Tanda momentum naik melemah; peringatan pembalikan turun.`],
+    ['Hidden bearish', `High pivot terakhir lebih rendah, tetapi RSI(${p.rsiLen}) lebih tinggi. Tanda kelanjutan tren turun; pantulan cenderung dijual.`],
+    ['PRZ Area', `Saham yang harga penutupan terakhirnya sedang berada di dalam PRZ (Potential Reversal Zone) pola harmonik, atau baru memantul keluar paling jauh ${p.przTol}% ke arah pembalikan, dengan titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, dan pola belum batal. PRZ bullish (hijau) adalah zona potensi pembalikan naik; PRZ bearish (merah) zona potensi pembalikan turun. Urutan bawaan: PRZ bullish lebih dulu, yang harganya paling dekat dengan batas bawah PRZ di atas. Saham di PRZ bullish yang juga punya bullish atau hidden bullish divergence otomatis masuk Trade idea.`],
+    ['Trade idea beli', `Dua syarat: (1) harga berada di PRZ bullish, sama dengan daftar PRZ Area (di dalam PRZ atau baru memantul ≤ ${p.przTol}%, titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, pola belum batal); (2) ada bullish divergence atau hidden bullish divergence RSI(${p.rsiLen}) yang aktif (pivot terakhir ≤ ${p.recency} bar). Skor 0–100 lebih tinggi bila ada bullish divergence reguler, keduanya sekaligus, pivotnya sudah terkonfirmasi, dan harga makin dekat batas bawah PRZ. Rencana di halaman saham: masuk di harga terakhir, stop di level batal pola (5% XA di bawah PRZ), target 1 = 0,382 AD, target 2 = 0,618 AD. Alat bantu analisis teknikal, bukan rekomendasi investasi.`],
+    ['Frequency Analyzer (FA)', `Rata-rata lot per transaksi: volume (lot) ÷ frekuensi transaksi harian BEI. FA yang naik berarti tiap transaksi makin besar, pola yang lazim saat pemain besar mengakumulasi. Di grafik tampil sebagai histogram (batang terang = di atas rata-rata ${p.faMa} hari) dengan garis rata-ratanya. Tren FA dan tren harga ${p.faLen} hari dihitung dengan regresi linear; FA yang naik menambah skor trade idea. Data frekuensi hanya harian, jadi FA tampil di grafik harian dan mingguan saja.`],
+    ['Pivot', `Low terendah dibanding ${p.pivL} bar di kiri dan ${p.pivR} bar di kanan. Jarak antarpivot ${p.minGap}–${p.maxGap} bar, pivot terakhir ≤ ${p.recency} bar lalu, dan tidak ada low atau RSI di antaranya yang memotong garis divergensi. Tanda * berarti pivot sementara.`],
+    ['Fair Value Gap (FVG)', 'Celah harga dari pola tiga candle: low candle ketiga di atas high candle pertama (FVG bullish, hijau) atau high candle ketiga di bawah low candle pertama (FVG bearish, merah). Grafik hanya menampilkan FVG yang belum tertutup, maksimal 4 per arah yang paling dekat dengan harga terakhir. Zona memendek saat terisi sebagian dan hilang setelah tertutup penuh. Celah lebih kecil dari ambang timeframe diabaikan (W 0,5% · D 0,3% · 4H 0,2% · 1H 0,15% · 15m 0,1%). Hanya pelengkap visual, tidak ikut skor sinyal.'],
+    ['Harmonic pattern & PRZ', 'Tombol Harmonic menggambar pola XABCD di grafik: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, dan Cypher (bullish hijau, bearish merah), lengkap dengan rasio Fibonacci tiap kaki. Titik X, A, B, C, D diambil dari zigzag high/low pada tiga skala (2,5×, 4×, dan 6× rata-rata rentang candle). PRZ (Potential Reversal Zone, kotak emas) adalah irisan retracement XA (misalnya 0,786 untuk Gartley, 0,886 Bat, 1,27 Butterfly, 1,618 Crab) dan proyeksi kaki BC; untuk Cypher, 0,786 dari XC. Ditampilkan maksimal satu pola yang sedang menuju PRZ (titik C dalam 40 bar terakhir, kotak memanjang ke kanan) dan dua pola selesai dalam 100 bar terakhir, beserta level batal (di kartu Rincian sinyal). Hanya pelengkap visual, tidak ikut skor sinyal.'],
+    ['Vol/MA20', 'Volume bar terakhir dibanding rata-rata 20 bar sebelumnya. Di atas 1,5× berarti pergerakan didukung volume.'],
+    ['Skor', 'Sentuh 3 · dekati 1,5 · tiap divergensi bullish 2,5 · pivot divergensi di zona EMA +1,5 · EMA menanjak +0,5 · pivot terkonfirmasi +0,5. Divergensi bearish tidak masuk skor; tampil sebagai peringatan.'],
+    ['Timeframe grafik', 'Daftar sinyal disaring pada timeframe harian. Di halaman detail, pilih W, D, 4H, 1H, atau 15m untuk melihat EMA200, RSI(10), dan divergensi pada timeframe itu. Riwayat: mingguan 10 tahun, 1 jam 1 tahun, 15 menit 60 hari (batas Yahoo). Candle 4 jam disusun dari data 1 jam per sesi bursa.']
+  ];
+  $('iconKey').innerHTML = Object.entries(CATS).filter(([k]) => k !== 'other').map(([k, v]) => `<div><span class="logo" style="--c:${catColor(k)}"><span class="lt"></span><span class="lb"><svg><use href="#c-${k}"/></svg></span></span>${esc(v.name)}</div>`).join('');
+  $('defs').innerHTML = items.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+}
+
+/* ===== Timeframe ===== */
+const TFS = [
+  { k: '1wk', label: 'W', name: 'mingguan', ranges: [[4, '1 bln'], [13, '3 bln']], def: 13 },
+  { k: '1d', label: 'D', name: 'harian', ranges: [[5, '1 mgg'], [22, '1 bln'], [66, '3 bln']], def: 66 },
+  { k: '4h', label: '4H', name: '4 jam', src: '1h', ranges: [[10, '1 mgg'], [44, '1 bln'], [132, '3 bln']], def: 44 },
+  { k: '1h', label: '1H', name: '1 jam', ranges: [[7, '1 hari'], [33, '1 mgg'], [140, '1 bln'], [420, '3 bln']], def: 140 },
+  { k: '15m', label: '15m', name: '15 menit', ranges: [[22, '1 hari'], [110, '1 mgg'], [440, '1 bln']], def: 110 }
+];
+const TF_BY = Object.fromEntries(TFS.map(x => [x.k, x]));
+if (!TF_BY[state.tf]) state.tf = '1d';
+state.rangeBy = Object.fromEntries(TFS.map(x => { const v = (LS.get('scr.rangeBy2') || {})[x.k]; return [x.k, x.ranges.some(r => r[0] === v) ? v : x.def]; }));
+const tfCache = new Map();
+const loadedBuckets = new Map();
+const bucketOf = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % (state.data?.buckets || 64); };
+function attachFQ(s, dates, f, fv) {
+  if (!Array.isArray(dates) || !Array.isArray(f)) return;
+  const pos = new Map(dates.map((d, i) => [d, i]));
+  s.fq = s.t.map(t => { const i = pos.get(t); return i == null || f[i] == null ? null : f[i]; });
+  s.iv = s.t.map(t => { const i = pos.get(t); return i == null || fv == null || fv[i] == null ? null : fv[i] * 100; });
+}
+function loadBucket(k, b) {
+  const key = k + '/' + b;
+  if (loadedBuckets.has(key)) return loadedBuckets.get(key);
+  const pr = (async () => {
+    try {
+      const rs = await fetch(`tf/${k}/b${String(b).padStart(2, '0')}.json`, { cache: 'no-cache' });
+      if (!rs.ok) return false;
+      const j = await rs.json();
+      for (const [t, x] of Object.entries(j.S || {})) {
+        const s = decodeTF(x, k);
+        if (k === '1d') { attachFQ(s, j.FQd, x.f, x.fv); state.data.series[t] = s; }
+        else tfCache.set(k + ':' + t, s);
+      }
+      return true;
+    } catch { loadedBuckets.delete(key); return false; }
+  })();
+  loadedBuckets.set(key, pr);
+  return pr;
+}
+function metaSectors() {
+  const m = new Map();
+  for (const x of Object.values(META || {})) { if (!m.has(x.s)) m.set(x.s, new Set()); m.get(x.s).add(x.ss); }
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'id')).map(([k, v]) => [k, [...v].sort((a, b) => a.localeCompare(b, 'id'))]);
+}
+const pad = (n) => String(n).padStart(2, '0');
+function fmtWhen(t) {
+  if (typeof t !== 'number') return fmtDate(t);
+  const d = new Date(t * 1000);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ' ' + pad(d.getUTCHours()) + '.' + pad(d.getUTCMinutes());
+}
+function decodeTF(j, k) {
+  const cum = (a) => { let x = 0; return a.map(v => (x += v)); };
+  const m = cum(j.t), o = cum(j.o), h = cum(j.h), l = cum(j.l), c = cum(j.c), v = cum(j.v);
+  const s = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  for (let i = 0; i < m.length; i++) {
+    let t;
+    if (k === '1wk') {
+      const d = new Date(m[i] * 60000); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      t = d.toISOString().slice(0, 10);
+      if (s.t.length && s.t[s.t.length - 1] === t) { const z = s.t.length - 1; s.h[z] = Math.max(s.h[z], h[i] / 100); s.l[z] = Math.min(s.l[z], l[i] / 100); s.c[z] = c[i] / 100; s.v[z] += v[i] * 100; continue; }
+    } else if (k === '1d') t = new Date(m[i] * 60000).toISOString().slice(0, 10);
+    else t = m[i] * 60;
+    s.t.push(t); s.o.push(o[i] / 100); s.h.push(h[i] / 100); s.l.push(l[i] / 100); s.c.push(c[i] / 100); s.v.push(v[i] * 100);
+  }
+  return s;
+}
+// 4 jam ala bursa Indonesia: sesi pagi (09.00) dan sesi siang (13.00)
+function to4h(s) {
+  const out = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  let key = null;
+  for (let i = 0; i < s.t.length; i++) {
+    const d = new Date(s.t[i] * 1000);
+    const day = Math.floor(s.t[i] / 86400) * 86400;
+    const start = day + (d.getUTCHours() < 13 ? 9 : 13) * 3600;
+    if (start !== key) { key = start; out.t.push(start); out.o.push(s.o[i]); out.h.push(s.h[i]); out.l.push(s.l[i]); out.c.push(s.c[i]); out.v.push(s.v[i]); }
+    else { const z = out.t.length - 1; out.h[z] = Math.max(out.h[z], s.h[i]); out.l[z] = Math.min(out.l[z], s.l[i]); out.c[z] = s.c[i]; out.v[z] += s.v[i]; }
+  }
+  return out;
+}
+// Frekuensi & volume BEI mingguan = jumlah harian; minggu yang datanya tidak lengkap dikosongkan
+function weeklyFQ(sw, sd) {
+  if (!sd.fq) return;
+  const agg = new Map();
+  for (let i = 0; i < sd.t.length; i++) {
+    const d = new Date(sd.t[i] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const k = d.toISOString().slice(0, 10);
+    const a = agg.get(k) || { f: 0, v: 0, ok: true };
+    if (sd.fq[i] == null || sd.iv == null || sd.iv[i] == null) a.ok = false; else { a.f += sd.fq[i]; a.v += sd.iv[i]; }
+    agg.set(k, a);
+  }
+  sw.fq = sw.t.map(k => { const a = agg.get(k); return a && a.ok ? a.f : null; });
+  sw.iv = sw.t.map(k => { const a = agg.get(k); return a && a.ok ? a.v : null; });
+}
+async function getTF(t, k) {
+  if (k === '1d') { if (state.data.series[t]) return state.data.series[t]; if (!state.data.summary) return null; await loadBucket('1d', bucketOf(t)); return state.data.series[t] || null; }
+  if (state.data.summary) { const src = TF_BY[k].src || k; const key0 = src + ':' + t; if (!tfCache.has(key0)) await loadBucket(src, bucketOf(t)); const base = tfCache.get(key0); if (!base) return null; if (k === '4h') { if (!tfCache.has('4h:' + t)) tfCache.set('4h:' + t, to4h(base)); return tfCache.get('4h:' + t); } return base; }
+  const key = k + ':' + t;
+  if (tfCache.has(key)) return tfCache.get(key);
+  const src = TF_BY[k].src || k;
+  let base = tfCache.get(src + ':' + t);
+  if (!base) {
+    try {
+      const rs = await fetch(`tf/${src}/${encodeURIComponent(t)}.json`, { cache: 'no-cache' });
+      if (!rs.ok) return null;
+      base = decodeTF(await rs.json(), src);
+      tfCache.set(src + ':' + t, base);
+    } catch { return null; }
+  }
+  const out = k === '4h' ? to4h(base) : base;
+  tfCache.set(key, out);
+  return out;
+}
+function analyzeAny(s) {
+  const p = state.params, n = s.c.length;
+  if (n >= p.emaLen + 5) return Engine.analyze(s, p);
+  return { status: 'nodata', bars: n, close: s.c[n - 1], date: s.t[n - 1], div: {}, score: -1, touchIdx: -1, series: { e: Engine.ema(s.c, p.emaLen), r: Engine.rsi(s.c, p.rsiLen) }, rsi: Engine.rsi(s.c, p.rsiLen)[n - 1] };
+}
+
+/* ===== Detail saham ===== */
+let charts = null, tfToken = 0, detailKey = '';
+function destroyCharts() { if (charts) { try { charts.a.remove(); charts.b.remove(); if (charts.c) charts.c.remove(); } catch {} charts = null; } }
+function renderDetail(force) {
+  const box = $('detail');
+  const t = state.selected, r = t && state.byT[t];
+  const wide = matchMedia('(min-width: 960px)').matches;
+  const visible = wide ? (state.tab === 'sinyal' || state.tab === 'watchlist') : !!(state.detailOpen && r);
+  box.classList.toggle('open', !!(state.detailOpen && r));
+  const key = [visible, t, wide, state.ver].join('|');
+  if (!force && key === detailKey) return;
+  detailKey = key;
+  destroyCharts();
+  if (!visible) { tfToken++; box.innerHTML = ''; return; }
+  if (!r) {
+    box.innerHTML = wide ? `<div class="empty" style="padding-top:80px">${icon('radar')}<b>Pilih saham</b><span>Ketuk saham di daftar untuk melihat grafik dan rincian sinyalnya.</span></div>` : '';
+    return;
+  }
+  const watched = state.watch.includes(t);
+  const real = !/^DEMO/.test(t);
+  box.innerHTML = `
+    <div class="dhead">
+      <button type="button" class="iconbtn dback" id="dBack" aria-label="Kembali">${icon('back')}</button>
+      <div class="dtitle">${logo(t)}<div style="min-width:0"><b>${esc(t)}</b><small>${esc(subtitle(t))}</small></div></div>
+      <button type="button" class="iconbtn ${watched ? 'on' : ''}" id="dStar" aria-pressed="${watched}" aria-label="${watched ? 'Hapus dari watchlist' : 'Tambah ke watchlist'}">${icon('star')}</button>
+    </div>
+    <div class="dbody">
+      <div class="dprice num">
+        <div class="p">${fmtPrice(r.close)}</div>
+        <div class="c ${cls(r.chg)}">${r.chgAbs == null ? '–' : (r.chgAbs > 0 ? '+' : '') + fmtPrice(r.chgAbs)} (${fmtPct(r.chg, 2)})</div>
+        <div class="d">Penutupan ${esc(fmtDate(r.date))}${META && META[t] ? ` · ${esc(META[t].s)} › ${esc(META[t].ss)}` : ''}</div>
+      </div>
+      <div class="tfbar" role="group" aria-label="Timeframe grafik">${TFS.map(x => `<button type="button" data-tf="${x.k}" aria-pressed="${state.tf === x.k}" title="${esc(x.name)}">${x.label}</button>`).join('')}</div>
+      <div id="tfArea" class="tfarea"></div>
+      ${real ? `<div class="extlinks"><a class="btn" href="https://www.tradingview.com/chart/?symbol=IDX%3A${encodeURIComponent(t)}" target="_blank" rel="noopener">${icon('ext')}TradingView</a><a class="btn" href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}.JK" target="_blank" rel="noopener">${icon('ext')}Yahoo Finance</a></div>` : ''}
+      <p class="disclaimer">Bukan rekomendasi beli atau jual. Konfirmasi dengan analisis Anda sendiri.</p>
+    </div>`;
+  renderTF();
+}
+
+async function renderTF() {
+  const area = $('tfArea'); if (!area) return;
+  destroyCharts();
+  const token = ++tfToken;
+  const t = state.selected, tf = TF_BY[state.tf], p = state.params;
+  let s, r;
+  if (tf.k === '1d' && state.data.series[t]) { s = state.data.series[t]; r = analyzeAny(s); }
+  else {
+    area.innerHTML = `<div class="cfail">Memuat data ${esc(tf.name)}…</div>`;
+    s = await getTF(t, tf.k);
+    if (token !== tfToken) return;
+    if (!s || !s.c.length) {
+      area.innerHTML = `<div class="cfail">Data ${esc(tf.name)} untuk ${esc(t)} belum tersedia di sumber data ini. ${state.data.demo ? 'Data contoh hanya punya timeframe harian.' : ''}</div>`;
+      return;
+    }
+    if (tf.k === '1wk' && !s.fq) { const sd = await getTF(t, '1d'); if (token !== tfToken) return; if (sd) weeklyFQ(s, sd); }
+    r = analyzeAny(s);
+  }
+  const faOk = !!(s.fq && s.fq.some(x => x != null));
+  const faUnit = tf.k === '1wk' ? 'minggu' : 'hari';
+  const divNames = [r.div?.regular && 'bullish divergence', r.div?.hidden && 'hidden bullish'].filter(Boolean).join(' dan ');
+  const tfTxt = `timeframe ${tf.name}`;
+  let call;
+  if (r.status === 'nodata') call = `<div class="callout none">${icon('info')}<div>Riwayat ${tf.name} baru ${r.bars} bar; EMA${p.emaLen} butuh minimal ${p.emaLen + 5} bar. Grafik tetap ditampilkan tanpa sinyal.</div></div>`;
+  else if (r.idea) { const I = r.idea;
+    call = `<div class="callout full">${icon('bolt')}<div><b>Trade idea beli · ${esc(tf.label)} · skor ${I.score}</b>Harga di PRZ bullish ${esc(I.name)} (${fmtPrice(I.lo)}–${fmtPrice(I.hi)}) disertai ${esc((I.why || []).map(k => IDEA_WHY[k]).filter(Boolean).join(' dan '))}.
+      <div class="plan num"><span><i>Masuk</i>${fmtPrice(I.entry)}</span><span class="dn"><i>Stop</i>${fmtPrice(I.stop)} <small>${fmtPct(-I.riskPct)}</small></span><span class="up"><i>Target 1</i>${fmtPrice(I.t1)} <small>${fmtPct((I.t1 / I.entry - 1) * 100)}</small></span><span class="up"><i>Target 2</i>${fmtPrice(I.t2)} <small>${fmtPct((I.t2 / I.entry - 1) * 100)}</small></span>${I.rr1 != null ? `<span><i>R:R</i>${nf1.format(I.rr1)} / ${nf1.format(I.rr2)}</span>` : ''}</div></div></div>`; }
+  else if (r.prz) { const Z = r.prz;
+    call = `<div class="callout ${Z.bull ? 'full' : 'warn'}">${icon('info')}<div><b>PRZ Area · ${esc(tf.label)}</b>Harga ${fmtPrice(r.close)} ${Z.pos > 1 || Z.pos < 0 ? 'baru memantul dari' : 'berada di dalam'} PRZ ${Z.bull ? 'bullish' : 'bearish'} ${esc(Z.name)} (${fmtPrice(Z.lo)}–${fmtPrice(Z.hi)}). ${Z.bull ? 'Zona potensi pembalikan naik; belum ada bullish atau hidden bullish divergence untuk menjadi trade idea.' : 'Zona potensi pembalikan turun: hati-hati menambah posisi beli di sini.'} Batal bila ${Z.bull ? 'turun di bawah' : 'naik di atas'} ${fmtPrice(Z.stop)}.</div></div>`; }
+  else call = `<div class="callout none">${icon('info')}<div>Belum ada trade idea beli pada ${tfTxt}: butuh harga di PRZ bullish dan bullish atau hidden bullish divergence.</div></div>`;
+  const bearNames = [r.div?.bear && 'bearish divergence', r.div?.hbear && 'hidden bearish'].filter(Boolean).join(' dan ');
+  if (r.status !== 'nodata' && bearNames) call += `<div class="callout warn">${icon('info')}<div><b>Waspada · ${esc(tf.label)}</b>Terdeteksi ${bearNames} pada ${tfTxt}${r.idea ? '; trade idea di atas lebih berisiko' : ''}.</div></div>`;
+  const rng = state.rangeBy[tf.k];
+  let note = tf.k === '15m' ? '<p class="disclaimer">Yahoo Finance hanya menyediakan data 15 menit untuk 60 hari terakhir.</p>' : tf.k === '4h' ? '<p class="disclaimer">Candle 4 jam disusun dari data 1 jam: sesi pagi (09.00) dan sesi siang (13.00).</p>' : '';
+  if (!faOk && !state.data.demo) note += `<p class="disclaimer">${tf.k === '1d' || tf.k === '1wk' ? 'Data frekuensi BEI untuk saham ini belum tersedia, jadi Frequency Analyzer tidak ditampilkan.' : 'Frequency Analyzer memakai frekuensi transaksi harian BEI, jadi hanya tampil di grafik harian (D) dan mingguan (W).'}</p>`;
+  area.innerHTML = `
+    ${call}
+    <div class="ranges" id="ranges">${tf.ranges.map(([v, l]) => `<button type="button" data-r="${v}" aria-pressed="${rng === v}">${l}</button>`).join('')}</div>
+    <div class="chartwrap" id="chartArea">
+      <div class="legend"><span><i style="background:var(--ema)"></i>EMA${p.emaLen}</span><span><i style="background:var(--up)"></i>Bullish div</span><span><i style="background:var(--hidden)"></i>Hidden bull</span><span><i style="background:var(--down)"></i>Bearish div</span><span><i style="background:var(--hbear)"></i>Hidden bear</span><span><i style="background:var(--rsi)"></i>RSI(${p.rsiLen})</span>${faOk ? `<span><i style="background:var(--fa)"></i>FA · MA${p.faMa}</span>` : ''}<button type="button" class="lgbtn" id="fvgToggle" aria-pressed="${state.showFVG}" title="Tampilkan/sembunyikan Fair Value Gap"><i class="fvgsw"></i>FVG<span id="fvgCount"></span></button><button type="button" class="lgbtn" id="harmToggle" aria-pressed="${state.showHarm}" title="Tampilkan/sembunyikan harmonic pattern dan PRZ"><i class="harmsw"></i>Harmonic<span id="harmCount"></span></button></div>
+      <div id="cPrice"></div>
+      <div id="cRsi"></div>
+      ${faOk ? '<div class="flab">Frequency Analyzer · lot per transaksi</div><div id="cFa"></div>' : ''}
+    </div>
+    ${note}
+    <div class="sect"><h3>Statistik teknikal · ${esc(tf.label)}</h3>
+      <div class="kv num">
+        <div><span>EMA${p.emaLen}</span><b>${fmtPrice(r.ema)}</b></div>
+        <div><span>Jarak ke EMA</span><b class="${cls(r.dist)}">${fmtPct(r.dist)}</b></div>
+        <div><span>Posisi</span><b>${STATUS[r.status].label}</b></div>
+        <div><span>Arah EMA (20 bar)</span><b class="${cls(r.slope)}">${fmtPct(r.slope)}</b></div>
+        <div><span>RSI(${p.rsiLen})</span><b>${r.rsi == null ? '–' : nf1.format(r.rsi)}</b></div>
+        <div><span>Vol/MA20</span><b class="${r.volRatio >= 1.5 ? 'up' : ''}">${r.volRatio == null ? '–' : nf1.format(r.volRatio) + '×'}</b></div>
+        <div><span>Skor sinyal</span><b>${r.score >= 0 ? nf1.format(r.score) : '–'}</b></div>
+        <div><span>FA (lot/transaksi)</span><b>${r.lotPerTrade == null ? '–' : nf1.format(r.lotPerTrade)}</b></div>
+        <div><span>Tren FA ${p.faLen} ${faUnit}</span><b class="${cls(r.faChg)}">${r.faChg == null ? '–' : fmtPct(r.faChg)}</b></div>
+        <div><span>Tren harga ${p.faLen} ${faUnit}</span><b class="${cls(r.pxChg)}">${r.pxChg == null ? '–' : fmtPct(r.pxChg)}</b></div>
+        <div><span>Riwayat data</span><b>${r.bars} bar</b></div>
+      </div>
+    </div>
+    ${r.status !== 'nodata' ? `<div class="sect"><h3>Rincian sinyal · ${esc(tf.label)}</h3><div class="cards">${signalCards(r, s)}</div></div>` : ''}`;
+  drawCharts(s, r, tf);
+}
+
+function signalCards(r, s) {
+  const p = state.params, out = [];
+  let emaTxt = `Close ${fmtPct(r.dist)} dari EMA${p.emaLen}`;
+  if (r.status === 'touch') emaTxt += `; sentuhan ${r.touchAge === 0 ? 'di bar terakhir' : r.touchAge + ' bar lalu'} (${fmtWhen(s.t[r.touchIdx])}, low ${fmtPrice(s.l[r.touchIdx])})`;
+  emaTxt += `. EMA ${r.slope > 0.3 ? 'menanjak' : r.slope < -0.3 ? 'menurun' : 'mendatar'} (${fmtPct(r.slope)} dalam 20 bar).`;
+  out.push(`<div class="scard"><div class="h"><span class="tag ${STATUS[r.status].cls}">${STATUS[r.status].label}</span></div><p>${esc(emaTxt)}</p></div>`);
+  for (const d of [r.div.regular, r.div.hidden]) {
+    if (!d) continue;
+    const reg = d.type === 'regular';
+    out.push(`<div class="scard"><div class="h"><span class="tag ${reg ? 't-reg' : 't-hid'}">${reg ? 'Bullish divergence' : 'Hidden bullish'}</span><span class="muted" style="font-weight:500;font-size:12px">${d.confirmed ? 'terkonfirmasi' : 'pivot sementara'}</span></div>
+      <p>${esc(`Low ${fmtPrice(d.low2)} (${fmtWhen(s.t[d.i2])}) ${reg ? 'lebih rendah' : 'lebih tinggi'} daripada ${fmtPrice(d.low1)} (${fmtWhen(s.t[d.i1])}), sedangkan RSI ${reg ? 'naik' : 'turun'} dari ${nf1.format(d.rsi1)} ke ${nf1.format(d.rsi2)}.`)}${d.confirmed ? '' : ' Bisa batal jika harga membuat low baru.'}</p></div>`);
+  }
+  if (!r.div.regular && !r.div.hidden) out.push(`<div class="scard"><p class="muted">Tidak ada divergensi bullish aktif dengan pivot terakhir ≤ ${p.recency} bar.</p></div>`);
+  for (const d of [r.div.bear, r.div.hbear]) {
+    if (!d) continue;
+    const reg = d.type === 'bear';
+    out.push(`<div class="scard"><div class="h"><span class="tag ${reg ? 't-bear' : 't-hbear'}">${reg ? 'Bearish divergence' : 'Hidden bearish'}</span><span class="muted" style="font-weight:500;font-size:12px">${d.confirmed ? 'terkonfirmasi' : 'pivot sementara'}</span></div>
+      <p>${esc(`High ${fmtPrice(d.hi2)} (${fmtWhen(s.t[d.i2])}) ${reg ? 'lebih tinggi' : 'lebih rendah'} daripada ${fmtPrice(d.hi1)} (${fmtWhen(s.t[d.i1])}), sedangkan RSI ${reg ? 'turun' : 'naik'} dari ${nf1.format(d.rsi1)} ke ${nf1.format(d.rsi2)}.`)}${d.confirmed ? '' : ' Bisa batal jika harga membuat high baru.'}</p></div>`);
+  }
+  out.push(...harmCards(s));
+  if (r.confluence) out.push(`<div class="scard"><div class="h"><span class="tag t-full">Konfluensi</span></div><p>Pivot divergensi terbentuk di zona EMA${p.emaLen}.</p></div>`);
+  return out.join('');
+}
+
+function chartTheme(intraday) {
+  return {
+    layout: { background: { type: 'solid', color: css('--surface') }, textColor: css('--muted'), fontFamily: css('--f'), fontSize: 11 },
+    grid: { vertLines: { visible: false }, horzLines: { color: css('--surface-2') } },
+    rightPriceScale: { borderVisible: false },
+    timeScale: { borderVisible: false, rightOffset: 3, timeVisible: intraday, secondsVisible: false },
+    localization: { locale: 'id-ID' },
+    crosshair: { mode: 0 }
+  };
+}
+function applyRange() {
+  if (!charts) return;
+  const n = charts.n, bars = state.rangeBy[state.tf];
+  const rg = { from: bars ? Math.max(0, n - bars) : 0, to: n + (charts.pad || 2) };
+  for (const ch of [charts.a, charts.b, charts.c]) if (ch) ch.timeScale().setVisibleLogicalRange(rg);
+}
+/* ===== Fair Value Gap ===== */
+const FVG_MIN = { '1wk': 0.5, '1d': 0.3, '4h': 0.2, '1h': 0.15, '15m': 0.1 };
+function computeFVG(s, minPct) {
+  const n = s.c.length, gaps = [];
+  for (let i = 2; i < n; i++) {
+    const ref = s.c[i - 1];
+    if (s.l[i] > s.h[i - 2] && (s.l[i] - s.h[i - 2]) / ref * 100 >= minPct) gaps.push({ bull: true, i0: i - 1, hi: s.l[i], lo: s.h[i - 2] });
+    else if (s.h[i] < s.l[i - 2] && (s.l[i - 2] - s.h[i]) / ref * 100 >= minPct) gaps.push({ bull: false, i0: i - 1, hi: s.l[i - 2], lo: s.h[i] });
+  }
+  const active = [];
+  for (const g of gaps) {
+    let hi = g.hi, lo = g.lo, filled = false;
+    for (let j = g.i0 + 2; j < n; j++) {
+      if (g.bull) { if (s.l[j] <= lo) { filled = true; break; } if (s.l[j] < hi) hi = s.l[j]; }
+      else { if (s.h[j] >= hi) { filled = true; break; } if (s.h[j] > lo) lo = s.h[j]; }
+    }
+    if (!filled && hi > lo) active.push({ ...g, hi, lo });
+  }
+  const px = s.c[n - 1], dist = (g) => g.bull ? Math.max(0, px - g.hi) : Math.max(0, g.lo - px);
+  const near = (arr) => arr.sort((a, b) => dist(a) - dist(b) || b.i0 - a.i0).slice(0, 4);
+  return [...near(active.filter(g => g.bull)), ...near(active.filter(g => !g.bull))];
+}
+/* Harmonic pattern: deteksi ada di engine.js (dipakai juga untuk trade idea) */
+const computeHarmonics = (s) => Engine.computeHarmonics(s);
+
+class HarmPrimitive {
+  constructor(list, col, n) { this.list = list; this.col = col; this.n = n; this.view = { zOrder: () => 'top', renderer: () => ({ draw: (t) => this.draw(t) }) }; }
+  // Skala harga ikut memuat PRZ bila polanya berada di rentang yang tampil
+  autoscaleInfo(a, b) {
+    let mn = Infinity, mx = -Infinity;
+    for (const h of this.list) {
+      const i1 = h.done ? h.pts[4].i + 12 : this.n + 10;
+      if (i1 < a || h.pts[0].i > b) continue;
+      mn = Math.min(mn, h.lo); mx = Math.max(mx, h.hi);
+    }
+    return isFinite(mn) ? { priceRange: { minValue: mn, maxValue: mx } } : null;
+  }
+  attached({ chart, series }) { this.chart = chart; this.series = series; }
+  detached() {}
+  updateAllViews() {}
+  paneViews() { return [this.view]; }
+  draw(target) {
+    if (!this.chart) return;
+    target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
+      const ts = this.chart.timeScale(), y = (p) => this.series.priceToCoordinate(p), x = (i) => ts.logicalToCoordinate(i);
+      const f = css('--f') || 'sans-serif';
+      for (const h of this.list) {
+        const c = h.bull ? this.col.up : this.col.down;
+        const P = h.pts.map(q => ({ x: x(q.i), y: y(q.p) }));
+        if (P.some(q => q.x == null || q.y == null)) continue;
+        // PRZ
+        const iz0 = h.done ? h.pts[4].i - 2 : h.pts[3].i + 1, iz1 = h.done ? h.pts[4].i + 12 : this.n + 10;
+        const zx0 = x(iz0), zx1 = x(iz1), zy0 = y(h.hi), zy1 = y(h.lo);
+        if (zx0 != null && zx1 != null && zy0 != null && zy1 != null) {
+          const top = Math.min(zy0, zy1), hh = Math.max(2, Math.abs(zy1 - zy0));
+          ctx.fillStyle = hexA(this.col.prz, 0.18); ctx.fillRect(zx0, top, zx1 - zx0, hh);
+          ctx.strokeStyle = hexA(this.col.prz, 0.9); ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(zx0, top, zx1 - zx0, hh); ctx.setLineDash([]);
+          ctx.fillStyle = hexA(this.col.prz, 1); ctx.font = '700 10px ' + f;
+          ctx.fillText('PRZ', Math.min(zx1 - 26, mediaSize.width - 30), top - 3);
+        }
+        // Segitiga XAB dan BCD
+        ctx.fillStyle = hexA(c, 0.10);
+        ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); ctx.lineTo(P[1].x, P[1].y); ctx.lineTo(P[2].x, P[2].y); ctx.closePath(); ctx.fill();
+        if (P[4]) { ctx.beginPath(); ctx.moveTo(P[2].x, P[2].y); ctx.lineTo(P[3].x, P[3].y); ctx.lineTo(P[4].x, P[4].y); ctx.closePath(); ctx.fill(); }
+        // Kaki pola
+        ctx.strokeStyle = hexA(c, 0.95); ctx.lineWidth = 1.6;
+        ctx.beginPath(); P.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke();
+        // Proyeksi C→PRZ untuk pola berjalan
+        if (!h.done && zx0 != null) { ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(P[3].x, P[3].y); ctx.lineTo(x(this.n + 4), y((h.lo + h.hi) / 2)); ctx.stroke(); ctx.setLineDash([]); }
+        // Garis rasio
+        ctx.strokeStyle = hexA(c, 0.5); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        const seg = (u, v) => { ctx.beginPath(); ctx.moveTo(P[u].x, P[u].y); ctx.lineTo(P[v].x, P[v].y); ctx.stroke(); };
+        seg(0, 2); seg(1, 3); if (P[4]) { seg(2, 4); seg(0, 4); }
+        ctx.setLineDash([]);
+        ctx.font = '600 10px ' + f; ctx.fillStyle = hexA(c, 0.95);
+        const mid = (u, v, t) => ctx.fillText(t, (P[u].x + P[v].x) / 2 + 3, (P[u].y + P[v].y) / 2);
+        const r = h.ratios, n3 = (v) => v.toFixed(3).replace('.', ',');
+        mid(0, 2, n3(r.ab)); if (r.bc != null && !r.xc) mid(1, 3, n3(r.bc)); if (r.xc != null) mid(0, 3, n3(r.xc));
+        if (P[4]) { mid(2, 4, n3(r.cd)); mid(0, 4, n3(r.xd)); }
+        // Label titik
+        ctx.font = '800 11px ' + f;
+        ['X', 'A', 'B', 'C', 'D'].forEach((L, k) => { if (!P[k]) return; const isHi = h.pts[k].hi; ctx.fillText(L, P[k].x - 4, isHi ? P[k].y - 6 : P[k].y + 14); });
+        // Nama pola
+        const last = P[P.length - 1], nm = `${h.bull ? 'Bullish' : 'Bearish'} ${h.name}`;
+        ctx.font = '700 11px ' + f; const w = ctx.measureText(nm).width + 10;
+        const lx = Math.min(Math.max(4, last.x - w / 2), mediaSize.width - w - 4), ly = Math.min(Math.max(2, h.pts[h.pts.length - 1].hi ? last.y - 30 : last.y + 20), mediaSize.height - 18);
+        ctx.fillStyle = hexA(c, 0.92); ctx.fillRect(lx, ly, w, 16);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(nm, lx + 5, ly + 12);
+      }
+    });
+  }
+}
+
+// Kartu rincian pola harmonik
+function harmCards(s) {
+  if (!state.showHarm) return [];
+  const list = computeHarmonics(s);
+  if (!list.length) return [`<div class="scard"><div class="h"><span class="tag t-nodata">Harmonic pattern</span></div><p>Belum ada pola XABCD (Gartley, Bat, Butterfly, Crab, Cypher) yang memenuhi rasio Fibonacci dalam 100 bar terakhir timeframe ini.</p></div>`];
+  return list.map(h => {
+    const pts = h.pts.map((q, k) => `${'XABCD'[k]} ${fmtPrice(q.p)} (${esc(fmtWhen(s.t[q.i]))})`).join(' · ');
+    const r = h.ratios, n3 = (v) => v == null ? '–' : v.toFixed(3).replace('.', ',');
+    const rat = h.ratios.xc != null ? `AB/XA ${n3(r.ab)} · XC/XA ${n3(r.xc)}${r.xd != null ? ' · CD/XC ' + n3(r.xd) : ''}` : `AB/XA ${n3(r.ab)} · BC/AB ${n3(r.bc)}${r.cd != null ? ' · CD/BC ' + n3(r.cd) + ' · AD/XA ' + n3(r.xd) : ''}`;
+    const dir = h.bull ? 'naik' : 'turun';
+    const stl = /Target/.test(h.status) ? 'Sudah berbalik' : h.status;
+    let txt;
+    if (!h.done) {
+      const px = s.c[s.c.length - 1], mid = (h.lo + h.hi) / 2;
+      txt = `Pola sedang terbentuk. Titik D diharapkan di PRZ ${fmtPrice(h.lo)}–${fmtPrice(h.hi)}, ${fmtPct((mid / px - 1) * 100)} dari harga terakhir. Bila harga masuk PRZ lalu berbalik, pola ini memberi sinyal pembalikan ${dir}.`;
+    } else {
+      txt = `PRZ ${fmtPrice(h.lo)}–${fmtPrice(h.hi)}. Pola batal bila ${h.bull ? 'turun di bawah' : 'naik di atas'} ${fmtPrice(h.stop)}. Status: ${stl}.`;
+    }
+    const cls = h.status === 'Batal' ? 't-nodata' : h.bull ? 't-reg' : 't-bear';
+    return `<div class="scard"><div class="h"><span class="tag ${cls}">${h.bull ? 'Bullish' : 'Bearish'} ${esc(h.name)} · ${esc(stl)}</span></div><p>${esc(txt)}</p><p class="muted" style="font-size:12px;margin-top:4px">${esc(pts)}<br>${esc(rat)}</p></div>`;
+  });
+}
+function hexA(hex, a) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim()); if (!m) return hex;
+  const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+class FVGPrimitive {
+  constructor(zones, col) { this.z = zones; this.col = col; this.view = { zOrder: () => 'bottom', renderer: () => ({ draw: (t) => this.draw(t) }) }; }
+  attached({ chart, series }) { this.chart = chart; this.series = series; }
+  detached() {}
+  updateAllViews() {}
+  paneViews() { return [this.view]; }
+  draw(target) {
+    if (!this.chart) return;
+    target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
+      const ts = this.chart.timeScale();
+      ctx.font = '600 10px ' + (css('--f') || 'sans-serif');
+      const labels = [];
+      for (const g of this.z) {
+        const x = ts.logicalToCoordinate(g.i0);
+        const y1 = this.series.priceToCoordinate(g.hi), y2 = this.series.priceToCoordinate(g.lo);
+        if (x == null || y1 == null || y2 == null) continue;
+        const left = Math.max(0, x), w = mediaSize.width - left;
+        if (w <= 0) continue;
+        const top = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1));
+        const c = g.bull ? this.col.up : this.col.down;
+        ctx.fillStyle = hexA(c, 0.13); ctx.fillRect(left, top, w, h);
+        ctx.fillStyle = hexA(c, 0.55); ctx.fillRect(left, top, w, 1); ctx.fillRect(left, top + h - 1, w, 1);
+        const ly = top + Math.min(h, 22) / 2 + 4;
+        if (x >= 0 && h >= 11 && !labels.some(q => Math.abs(q.y - ly) < 12 && Math.abs(q.x - left) < 34)) { labels.push({ x: left, y: ly }); ctx.fillStyle = hexA(c, 0.9); ctx.fillText('FVG', left + 4, ly); }
+      }
+    });
+  }
+}
+
+function drawCharts(s, r, tf) {
+  const p = state.params;
+  if (typeof LightweightCharts === 'undefined') { $('chartArea').innerHTML = '<div class="cfail">Pustaka grafik gagal dimuat. Statistik dan rincian sinyal tetap berlaku.</div>'; return; }
+  const { e, r: rs } = r.series;
+  const intraday = typeof s.t[0] === 'number';
+  const theme = chartTheme(intraday);
+  const a = LightweightCharts.createChart($('cPrice'), { ...theme, autoSize: true, timeScale: { ...theme.timeScale, visible: false } });
+  const b = LightweightCharts.createChart($('cRsi'), { ...theme, autoSize: true });
+  const up = css('--up'), down = css('--down'), hid = css('--hidden');
+  const pf = s.c[s.c.length - 1] >= 100 ? { type: 'price', precision: 0, minMove: 1 } : { type: 'price', precision: 1, minMove: 0.1 };
+  const candles = a.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down, priceLineVisible: true, priceLineColor: css('--muted'), priceFormat: pf });
+  candles.setData(s.t.map((t, i) => ({ time: t, open: s.o[i], high: s.h[i], low: s.l[i], close: s.c[i] })));
+  const fvg = computeFVG(s, FVG_MIN[tf ? tf.k : '1d'] ?? 0.3);
+  const nb = fvg.filter(g => g.bull).length, ns = fvg.length - nb;
+  const fc = $('fvgCount'); if (fc) fc.textContent = fvg.length ? ` · ${nb}↑ ${ns}↓` : ' · 0';
+  if (state.showFVG && fvg.length && typeof candles.attachPrimitive === 'function') {
+    try { candles.attachPrimitive(new FVGPrimitive(fvg, { up, down })); } catch {}
+  }
+  const harm = computeHarmonics(s);
+  const hc = $('harmCount'); if (hc) hc.textContent = ` · ${harm.length}`;
+  let harmPad = 2;
+  if (state.showHarm && harm.length && typeof candles.attachPrimitive === 'function') {
+    try { candles.attachPrimitive(new HarmPrimitive(harm, { up, down, prz: css('--prz') }, s.t.length)); } catch {}
+    if (harm.some(h => !h.done)) harmPad = 14;
+  }
+  a.addLineSeries({ color: css('--ema'), lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, priceFormat: pf })
+    .setData(s.t.map((t, i) => e[i] == null ? { time: t } : { time: t, value: e[i] }));
+  const rsiS = b.addLineSeries({ color: css('--rsi'), lineWidth: 2, priceLineVisible: false, priceFormat: { type: 'price', precision: 1, minMove: 0.1 } });
+  rsiS.setData(s.t.map((t, i) => rs[i] == null ? { time: t } : { time: t, value: rs[i] }));
+  for (const lv of [30, 70]) rsiS.createPriceLine({ price: lv, color: css('--muted'), lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+  const markers = [];
+  for (const d of [r.div?.regular, r.div?.hidden]) {
+    if (!d) continue;
+    const col = d.type === 'regular' ? up : hid;
+    const opt = { color: col, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
+    a.addLineSeries(opt).setData([{ time: s.t[d.i1], value: d.low1 }, { time: s.t[d.i2], value: d.low2 }]);
+    b.addLineSeries(opt).setData([{ time: s.t[d.i1], value: d.rsi1 }, { time: s.t[d.i2], value: d.rsi2 }]);
+  }
+  for (const d of [r.div?.bear, r.div?.hbear]) {
+    if (!d) continue;
+    const col = d.type === 'bear' ? down : css('--hbear');
+    const opt = { color: col, lineWidth: 1, lineStyle: 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
+    a.addLineSeries(opt).setData([{ time: s.t[d.i1], value: d.hi1 }, { time: s.t[d.i2], value: d.hi2 }]);
+    b.addLineSeries(opt).setData([{ time: s.t[d.i1], value: d.rsi1 }, { time: s.t[d.i2], value: d.rsi2 }]);
+  }
+  if (r.touchIdx >= 0) markers.push({ time: s.t[r.touchIdx], position: 'belowBar', color: css('--ema'), shape: 'circle', text: 'EMA' });
+  const seen = new Map(); for (const m of markers) seen.set(m.time + m.text + m.position, m);
+  candles.setMarkers([...seen.values()].sort((x, y) => x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+  // Rencana trade idea: garis harga masuk, stop, target
+  if (r.idea) {
+    const I = r.idea, pl = (price, color, title, style) => candles.createPriceLine({ price, color, title, lineWidth: 1, lineStyle: style, axisLabelVisible: true });
+    pl(I.stop, down, 'Stop', 2); pl(I.t1, up, 'T1', 2); pl(I.t2, up, 'T2', 2);
+  }
+  // Frequency Analyzer: histogram lot per transaksi + rata-rata
+  let c = null;
+  const fa = r.series.fa;
+  if (fa && $('cFa')) {
+    c = LightweightCharts.createChart($('cFa'), { ...theme, autoSize: true });
+    b.applyOptions({ timeScale: { visible: false } });
+    const faC = css('--fa'), ma = [], n = p.faMa;
+    for (let i = 0; i < fa.length; i++) {
+      let sum = 0, k = 0;
+      for (let j = Math.max(0, i - n + 1); j <= i; j++) if (fa[j] != null) { sum += fa[j]; k++; }
+      ma.push(k >= Math.ceil(n * 0.8) && fa[i] != null ? sum / k : null);
+    }
+    const fpf = { type: 'price', precision: 1, minMove: 0.1 };
+    c.addHistogramSeries({ priceLineVisible: false, lastValueVisible: true, priceFormat: fpf })
+      .setData(s.t.map((t, i) => fa[i] == null ? { time: t } : { time: t, value: fa[i], color: hexA(faC, ma[i] != null && fa[i] >= ma[i] ? 0.85 : 0.35) }));
+    c.addLineSeries({ color: css('--fa-ma'), lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: fpf })
+      .setData(s.t.map((t, i) => ma[i] == null ? { time: t } : { time: t, value: ma[i] }));
+    // Garis tren FA (regresi linear) pada jendela Siaga
+    const L = fa.length - 1, i0 = Math.max(0, L - p.faLen + 1), xs = [], ys = [];
+    for (let i = i0; i <= L; i++) if (fa[i] != null) { xs.push(i); ys.push(fa[i]); }
+    if (r.faChg != null && xs.length >= 3) {
+      const mx = xs.reduce((u, v) => u + v, 0) / xs.length, my = ys.reduce((u, v) => u + v, 0) / ys.length;
+      let sxy = 0, sxx = 0; for (let k = 0; k < xs.length; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; }
+      const b1 = sxx ? sxy / sxx : 0, at = (i) => Math.max(0, my + b1 * (i - mx));
+      c.addLineSeries({ color: r.faChg > 0 ? css('--up') : css('--muted'), lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: fpf })
+        .setData([{ time: s.t[i0], value: at(i0) }, { time: s.t[L], value: at(L) }]);
+    }
+  }
+  charts = { a, b, c, n: s.t.length, pad: harmPad };
+  applyRange();
+  let lock = false;
+  const all = [a, b, c].filter(Boolean);
+  for (const src of all) src.timeScale().subscribeVisibleLogicalRangeChange(rg => { if (lock || !rg) return; lock = true; for (const dst of all) if (dst !== src) dst.timeScale().setVisibleLogicalRange(rg); lock = false; });
+}
+
+/* ===== Rute & render ===== */
+const TABS = ['sinyal', 'watchlist', 'data', 'panduan'];
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (/^s-[A-Za-z0-9]+$/.test(h)) {
+    const t = h.slice(2).toUpperCase();
+    if (state.data && (state.data.series[t] || (state.byT && state.byT[t]))) { state.selected = t; state.detailOpen = true; }
+    else state.detailOpen = false;
+  } else {
+    state.detailOpen = false;
+    if (TABS.includes(h)) state.tab = h;
+  }
+  render();
+}
+function render() {
+  if (!state.data) return;
+  const listTab = state.tab === 'sinyal' || state.tab === 'watchlist';
+  if (listTab && !state.selected && matchMedia('(min-width: 960px)').matches) {
+    const first = (state.tab === 'sinyal' ? visibleRows() : state.watch.map(t => state.byT[t]).filter(Boolean))[0];
+    if (first) state.selected = first.ticker;
+  }
+  for (const t of TABS) $('v-' + t).hidden = state.tab !== t;
+  $('shell').classList.toggle('full', !listTab);
+  $('detail').hidden = !listTab && !state.detailOpen;
+  document.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === state.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (state.tab === 'sinyal') renderSinyal();
+  if (state.tab === 'watchlist') renderWatchlist();
+  if (state.tab === 'data') renderData();
+  if (state.tab === 'panduan') renderPanduan();
+  renderDetail();
+}
+
+/* ===== Parameter ===== */
+const PKEYS = ['emaLen','rsiLen','tol','touchWindow','lookback','approachPct','nearPct','przAge','przTol','faLen','faMa','pivL','pivR','minGap','maxGap','recency','minRsiDiff'];
+function fillParams() { for (const k of PKEYS) $('p_' + k).value = state.params[k]; $('p_provisional').checked = !!state.params.provisional; }
+let paramTimer = null;
+function readParams() {
+  const p = { ...state.params };
+  for (const k of PKEYS) { const v = parseFloat($('p_' + k).value); if (isFinite(v)) p[k] = v; }
+  p.provisional = $('p_provisional').checked;
+  p.emaLen = Math.max(2, Math.round(p.emaLen)); p.rsiLen = Math.max(2, Math.round(p.rsiLen));
+  p.pivL = Math.max(1, Math.round(p.pivL)); p.pivR = Math.max(1, Math.round(p.pivR));
+  if (p.maxGap < p.minGap) p.maxGap = p.minGap;
+  p.faLen = Math.max(3, Math.round(p.faLen)); p.faMa = Math.max(2, Math.round(p.faMa));
+  state.params = p; LS.set('scr.params', p);
+  runScreen(); render();
+}
+
+/* ===== Peristiwa ===== */
+let navInApp = false;
+/* Panah geser deretan filter */
+function updateChipArrows() {
+  const el = $('sigChips'); if (!el) return;
+  const max = el.scrollWidth - el.clientWidth;
+  const l = el.scrollLeft > 4, r = max > 4 && el.scrollLeft < max - 4;
+  $('csL').hidden = !l; $('csR').hidden = !r;
+  $('chipScroll').classList.toggle('can-l', l); $('chipScroll').classList.toggle('can-r', r);
+}
+const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const nudgeChips = (dir) => { const el = $('sigChips'); el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+$('sigChips').addEventListener('scroll', updateChipArrows, { passive: true });
+$('csL').addEventListener('click', () => nudgeChips(-1));
+$('csR').addEventListener('click', () => nudgeChips(1));
+window.addEventListener('resize', updateChipArrows);
+window.addEventListener('hashchange', route);
+$('q').addEventListener('input', (e) => { state.q = e.target.value; if (state.tab !== 'sinyal' && state.tab !== 'watchlist') location.hash = 'sinyal'; else render(); });
+document.addEventListener('click', (e) => {
+  const row = e.target.closest('.row');
+  if (row) {
+    const t = row.dataset.t;
+    if (matchMedia('(min-width: 960px)').matches) { state.selected = t; document.querySelectorAll('.row').forEach(x => x.setAttribute('aria-current', String(x.dataset.t === t))); renderDetail(); }
+    else { navInApp = true; location.hash = 's-' + t; }
+    return;
+  }
+  if (e.target.closest('#btnMore')) { state.listLimit += 150; renderSinyal(); return; }
+  const sig = e.target.closest('[data-sig]');
+  if (sig && sig.classList.contains('mini')) state.revealChip = true;
+  if (sig && sig.dataset.sig === 'div' && !sig.classList.contains('mini')) {
+    const base = state.results.filter(r => inUniverse(r.ticker));
+    openSheet('Jenis divergensi', [{ label: '', items: DIVTYPES.map(x => ({ v: x.k, l: x.label, n: base.filter(r => divMatch(r, x.k)).length })) }], state.signal === 'div' ? state.divType : null, (v) => { state.divType = v; LS.set('scr.divType', v); state.signal = 'div'; render(); });
+    return;
+  }
+  if (sig && sig.dataset.dt) { state.divType = sig.dataset.dt; LS.set('scr.divType', state.divType); }
+  if (sig) { state.signal = sig.dataset.sig; render(); return; }
+  const rg = e.target.closest('#ranges button');
+  if (rg) { const v = +rg.dataset.r; state.rangeBy[state.tf] = v; LS.set('scr.rangeBy2', state.rangeBy); document.querySelectorAll('#ranges button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === v))); applyRange(); return; }
+  if (e.target.closest('#harmToggle')) { state.showHarm = !state.showHarm; LS.set('scr.harm', state.showHarm); renderTF(); return; }
+  if (e.target.closest('#fvgToggle')) { state.showFVG = !state.showFVG; LS.set('scr.fvg', state.showFVG); renderTF(); return; }
+  const tfb = e.target.closest('[data-tf]');
+  if (tfb) { state.tf = tfb.dataset.tf; LS.set('scr.tf', state.tf); document.querySelectorAll('[data-tf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === state.tf))); renderTF(); return; }
+  if (e.target.closest('#dBack')) { if (navInApp) { navInApp = false; history.back(); } else location.hash = state.tab; return; }
+  if (e.target.closest('#dStar')) {
+    const t = state.selected; if (!t) return;
+    const on = state.watch.includes(t);
+    state.watch = on ? state.watch.filter(x => x !== t) : [...state.watch, t];
+    LS.set('scr.watch', state.watch);
+    toast(on ? `${t} dihapus dari watchlist` : `${t} masuk watchlist`);
+    const b = $('dStar'); b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-label', on ? 'Tambah ke watchlist' : 'Hapus dari watchlist');
+    if (state.tab === 'watchlist') renderWatchlist();
+    return;
+  }
+  const copy = e.target.closest('[data-copy]');
+  if (copy) {
+    const pre = $(copy.dataset.copy);
+    const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    try { navigator.clipboard.writeText(pre.textContent).then(() => toast('Perintah disalin'), sel); } catch { sel(); }
+  }
+});
+$('btnUniverse').addEventListener('click', () => {
+  const n = (u) => { const l = universeList(u); if (!l) return state.results.length; const set = new Set(l); return state.results.filter(r => set.has(r.ticker)).length; };
+  const groups = [
+    { label: '', items: [{ v: 'all', l: 'Semua saham dalam data', n: n('all') }, { v: 'lq45', l: 'LQ45', n: n('lq45') }] },
+    { label: 'Konglomerasi', items: [{ v: 'konglo', l: 'Semua konglomerasi', n: n('konglo') }, ...Object.keys(KONGLO).map(g => ({ v: 'g:' + g, l: g, n: n('g:' + g) }))] },
+    ...(META ? metaSectors().map(([sec, subs]) => ({ label: 'Sektor ' + sec, items: [{ v: 's:' + sec, l: 'Semua ' + sec, n: n('s:' + sec) }, ...subs.map(x => ({ v: 'ss:' + x, l: x, n: n('ss:' + x) }))] }))
+      : Object.entries(SECTORS).map(([sec, subs]) => ({ label: sec, items: [{ v: 's:' + sec, l: 'Semua ' + sec.toLowerCase(), n: n('s:' + sec) }, ...Object.keys(subs).map(x => ({ v: 'ss:' + x, l: x, n: n('ss:' + x) }))] })))
+  ];
+  openSheet('Cakupan saham', groups, state.universe, (v) => { state.universe = v; LS.set('scr.universe', v); state.selected = null; render(); });
+});
+$('btnSort').addEventListener('click', () => openSheet('Urutkan', [{ label: '', items: SORTS.map(s => ({ v: s.k, l: s.label })) }], state.sort, (v) => { state.sort = v; LS.set('scr.sort', v); render(); }));
+$('btnLoad').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+$('btnReal').addEventListener('click', async () => { if (!state.siteData) return; await setData(state.siteData.d, state.siteData.origin, false); state.msg = null; toast('Data riil dipakai'); render(); });
+$('btnDemo').addEventListener('click', async () => { await setData(Engine.demoDataset(), 'Data contoh', false); state.msg = null; toast('Data contoh dipakai'); render(); });
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
+$('paramGrid').addEventListener('input', () => { clearTimeout(paramTimer); paramTimer = setTimeout(readParams, 250); });
+$('btnReset').addEventListener('click', () => { state.params = { ...Engine.DEFAULTS }; LS.set('scr.params', state.params); fillParams(); runScreen(); render(); toast('Parameter dikembalikan'); });
+const rethemed = () => { if (charts) renderTF(); };
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rethemed); } catch {}
+new MutationObserver(rethemed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(min-width: 960px)').addEventListener('change', () => render()); } catch {}
+
+/* ===== Mulai ===== */
+let reloading = false;
+async function reloadData() {
+  if (reloading) return;
+  reloading = true;
+  const btns = [$('btnReload'), $('btnReload2')];
+  btns.forEach(b => { b.disabled = true; b.classList.add('busy'); });
+  const before = state.maxDate;
+  try {
+    const rs = await fetch('data.json', { cache: 'reload' });
+    if (!rs.ok) throw new Error(rs.status === 404 ? 'nofile' : 'http');
+    const d = validateDataset(await rs.json());
+    const origin = d.source || 'data.json';
+    state.siteData = { d, origin };
+    tfCache.clear(); loadedBuckets.clear();
+    await setData(d, origin, false);
+    detailKey = '';
+    render();
+    const now = fmtDate(state.maxDate);
+    toast(state.maxDate && before && state.maxDate > before ? `Data diperbarui s.d. ${now}` : `Belum ada data baru di halaman (masih s.d. ${now}). Data pasar baru masuk setelah pengisian data dijalankan.`);
+  } catch (e) {
+    toast(e.message === 'nofile' ? 'Tidak ada data.json di situs ini. Muat berkas lewat menu Data.' : 'Gagal memuat ulang data. Periksa koneksi lalu coba lagi.');
+  } finally {
+    reloading = false;
+    btns.forEach(b => { b.disabled = false; b.classList.remove('busy'); });
+  }
+}
+$('btnReload').addEventListener('click', reloadData);
+$('btnReload2').addEventListener('click', reloadData);
+
+async function boot() {
+  fillParams();
+  let d = null, origin = '';
+  try { const rs = await fetch('data.json', { cache: 'no-cache' }); if (rs.ok) { d = validateDataset(await rs.json()); origin = (d.source || 'data.json'); state.siteData = { d, origin }; } } catch {}
+  const lastOf = (x) => x.summary ? (x.asof || '') : (Object.values(x.series).map(s => s.t[s.t.length - 1]).sort().pop() || '');
+  const saved = await idbGet('dataset');
+  if (saved) { try { const sd = validateDataset(saved); if (!d || lastOf(sd) > lastOf(d)) { d = sd; origin = 'Unggahan tersimpan di peramban ini'; } } catch {} }
+  if (!d) { d = Engine.demoDataset(); origin = 'Data contoh'; }
+  await setData(d, origin, false);
+  state.signal = 'idea'; // selalu buka di Trade idea; bila kosong, halaman menjelaskan alasannya
+  route();
+}
+boot();
+})();
+</script>
+
+</body>
+</html>

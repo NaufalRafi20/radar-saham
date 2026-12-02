@@ -1,0 +1,64 @@
+# Memperbarui Radar Saham setiap hari bursa pukul 16.40 WIB (09.40 UTC) lalu menerbitkannya ke GitHub Pages.
+# Bisa juga dijalankan manual: tab Actions → "Perbarui data Radar Saham" → Run workflow.
+name: Perbarui data Radar Saham
+
+on:
+  schedule:
+    - cron: "40 9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar-saham
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pulihkan salinan data sebelumnya
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: yahoo-${{ github.run_id }}
+          restore-keys: yahoo-
+
+      - name: Ambil data dan bangun situs
+        run: node scripts/update.mjs
+
+      - name: Simpan salinan data
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: yahoo-${{ github.run_id }}
+
+      - name: Simpan riwayat frekuensi BEI
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state
+          git commit -m "Perbarui riwayat frekuensi BEI $(date -u +%F)" || echo "Tidak ada perubahan"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
