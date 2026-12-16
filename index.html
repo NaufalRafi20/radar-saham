@@ -209,7 +209,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lgbtn[aria-pressed="true"] { color: var(--fg); border-color: var(--muted); }
 .lgbtn[aria-pressed="false"] { text-decoration: line-through; }
 .lgbtn .harmsw { width: 14px; height: 9px; margin: 0; background: linear-gradient(135deg, transparent 45%, var(--prz) 46%, var(--prz) 56%, transparent 57%), color-mix(in srgb, var(--prz) 22%, transparent); border: 1px dashed var(--prz); border-radius: 2px; }
-.lgbtn .fvgsw { width: 12px; height: 8px; border-radius: 2px; margin: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--up) 35%, transparent) 50%, color-mix(in srgb, var(--down) 35%, transparent) 50%); border: 1px solid var(--line); }
 .legend { align-items: center; }
 .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 #cPrice { height: 280px; }
@@ -233,6 +232,28 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .btn.block { width: 100%; }
 .btn svg.i { width: 18px; height: 18px; }
 .disclaimer { font-size: 12px; color: var(--muted); }
+/* Tesis makro → industri (pendukung trade idea) */
+.tesis { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+.tesis .tsh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tesis h4 { margin: 0; font-size: 15px; }
+.tesis .tsk { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.tesis ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tesis ol > li { position: relative; padding: 0 0 12px 18px; }
+.tesis ol > li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.tesis ol > li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; width: 1px; background: var(--line); }
+.tesis ol > li.s-mendukung::before { background: var(--up); } .tesis ol > li.s-menekan::before { background: var(--down); } .tesis ol > li.s-campuran::before { background: var(--warn); }
+.tesis .lv { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tesis .lv b { font-size: 13.5px; } .tesis .lv small { color: var(--muted); font-size: 12px; }
+.tesis .lv + p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--fg); }
+.tesis details { margin-top: 4px; font-size: 12.5px; }
+.tesis summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; width: max-content; }
+.tesis details ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+.tesis details .rk { margin-top: 6px; color: var(--down); font-weight: 600; }
+.tesis .src { margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.tesis .src a { color: var(--muted); }
+.tesis .tsf { margin: 0; font-size: 11.5px; color: var(--muted); }
+.sk { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.sk-mendukung { background: var(--up-soft); color: var(--up); } .sk-menekan { background: var(--down-soft); color: var(--down); } .sk-campuran, .sk-netral { background: var(--warn-soft); color: var(--warn); }
 
 @media (max-width: 959px) {
   .detail { position: fixed; inset: 0; z-index: 40; overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); }
@@ -993,6 +1014,7 @@ const SECTOR_OF = {};
 for (const [sec, subs] of Object.entries(SECTORS)) for (const [sub, list] of Object.entries(subs)) for (const t of list) (SECTOR_OF[t] ||= []).push({ sec, sub });
 const sectorSet = (sec) => new Set(Object.values(SECTORS[sec] || {}).flat());
 const subList = (sub) => { for (const subs of Object.values(SECTORS)) if (subs[sub]) return subs[sub]; return []; };
+let TESIS = null; // tesis.json: analisa makro → sektor → industri → emiten untuk trade idea (diperbarui manual)
 let META = null; // profil BEI: { KODE: { n: nama, s: sektor, ss: subsektor, i: industri, si: subindustri, b: papan } }
 const sectorLabel = (t) => META && META[t] ? META[t].ss : (SECTOR_OF[t] || []).map(x => x.sub).join(', ');
 const groupsOf = (t) => GROUP_OF[t] || (/^DEMO/.test(t) ? ['Data contoh'] : (META || SECTOR_OF[t] ? [] : ['Lainnya']));
@@ -1107,7 +1129,7 @@ const state = {
   params: (() => { const q = Object.assign({}, Engine.DEFAULTS, LS.get('scr.params') || {}); for (const k of ['faLen', 'faMa', 'hfMin', 'lvMax', 'faRise', 'ideaAge', 'ideaMinAge', 'ideaStopAtr', 'ideaHdiv', 'ideaRR1', 'ideaRR2', 'ideaRsiOs', 'ideaMinVal']) delete q[k]; return q; })(),
   signal: 'idea', universe: LS.get('scr.universe') || 'all', q: '',
   sort: LS.get('scr.sort') || 'score', tab: 'sinyal', selected: null, detailOpen: false,
-  listLimit: 150, tf: LS.get('scr.tf') || '1d', divType: LS.get('scr.divType') || 'any', showFVG: LS.get('scr.fvg') !== false, showHarm: LS.get('scr.harm') !== false, watch: LS.get('scr.watch') || [], msg: null
+  listLimit: 150, tf: LS.get('scr.tf') || '1d', divType: LS.get('scr.divType') || 'any', showHarm: LS.get('scr.harm') !== false, watch: LS.get('scr.watch') || [], msg: null
 };
 
 /* ===== Impor data ===== */
@@ -1444,9 +1466,9 @@ function renderPanduan() {
     ['Hidden bearish', `High pivot terakhir lebih rendah, tetapi RSI(${p.rsiLen}) lebih tinggi. Tanda kelanjutan tren turun; pantulan cenderung dijual.`],
     ['PRZ Area', `Saham yang harga penutupan terakhirnya sedang berada di dalam PRZ (Potential Reversal Zone) pola harmonik, atau baru memantul keluar paling jauh ${p.przTol}% ke arah pembalikan, dengan titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, dan pola belum batal. PRZ bullish (hijau) adalah zona potensi pembalikan naik; PRZ bearish (merah) zona potensi pembalikan turun. Urutan bawaan: PRZ bullish lebih dulu, yang harganya paling dekat dengan batas bawah PRZ di atas. Saham di PRZ bullish yang juga punya bullish atau hidden bullish divergence otomatis masuk Trade idea.`],
     ['Trade idea beli', `Dua syarat: (1) harga berada di PRZ bullish, sama dengan daftar PRZ Area (di dalam PRZ atau baru memantul ≤ ${p.przTol}%, titik D dalam ${p.przAge} bar terakhir, lebar PRZ ≤ ${p.przMaxWidth}%, pola belum batal); (2) ada bullish divergence atau hidden bullish divergence RSI(${p.rsiLen}) yang aktif (pivot terakhir ≤ ${p.recency} bar). Skor 0–100 lebih tinggi bila ada bullish divergence reguler, keduanya sekaligus, pivotnya sudah terkonfirmasi, dan harga makin dekat batas bawah PRZ. Rencana di halaman saham: masuk di harga terakhir, stop di level batal pola (5% XA di bawah PRZ), target 1 = 0,382 AD, target 2 = 0,618 AD. Alat bantu analisis teknikal, bukan rekomendasi investasi.`],
+    ['Tesis makro → industri', 'Di halaman saham yang masuk Trade idea, ada ringkasan pendukung dari makro Indonesia, sektor, industri, hingga emiten, masing-masing dengan sikap Mendukung, Campuran, atau Menekan, rincian, risiko, dan tautan sumber. Analisa ini disusun manual dari berita dan data publik, jadi tanggalnya bisa lebih lama dari data harga dan tidak semua saham memilikinya.'],
     ['MACD', `Panel di bawah RSI: garis MACD = EMA(${p.macdFast}) − EMA(${p.macdSlow}) harga penutupan, garis sinyal = EMA(${p.macdSig}) dari MACD, dan histogram = MACD − sinyal. Batang hijau berarti MACD di atas sinyal (momentum naik), merah di bawah sinyal; warna pekat saat histogram membesar, pudar saat mengecil. Persilangan MACD ke atas sinyal (golden cross) dan ke bawah (death cross) dicatat di statistik saham. Tersedia di semua timeframe. Hanya pelengkap visual, tidak ikut skor sinyal.`],
     ['Pivot', `Low terendah dibanding ${p.pivL} bar di kiri dan ${p.pivR} bar di kanan. Jarak antarpivot ${p.minGap}–${p.maxGap} bar, pivot terakhir ≤ ${p.recency} bar lalu, dan tidak ada low atau RSI di antaranya yang memotong garis divergensi. Tanda * berarti pivot sementara.`],
-    ['Fair Value Gap (FVG)', 'Celah harga dari pola tiga candle: low candle ketiga di atas high candle pertama (FVG bullish, hijau) atau high candle ketiga di bawah low candle pertama (FVG bearish, merah). Grafik hanya menampilkan FVG yang belum tertutup, maksimal 4 per arah yang paling dekat dengan harga terakhir. Zona memendek saat terisi sebagian dan hilang setelah tertutup penuh. Celah lebih kecil dari ambang timeframe diabaikan (W 0,5% · D 0,3% · 4H 0,2% · 1H 0,15% · 15m 0,1%). Hanya pelengkap visual, tidak ikut skor sinyal.'],
     ['Harmonic pattern & PRZ', 'Tombol Harmonic menggambar pola XABCD di grafik: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, dan Cypher (bullish hijau, bearish merah), lengkap dengan rasio Fibonacci tiap kaki. Titik X, A, B, C, D diambil dari zigzag high/low pada tiga skala (2,5×, 4×, dan 6× rata-rata rentang candle). PRZ (Potential Reversal Zone, kotak emas) adalah irisan retracement XA (misalnya 0,786 untuk Gartley, 0,886 Bat, 1,27 Butterfly, 1,618 Crab) dan proyeksi kaki BC; untuk Cypher, 0,786 dari XC. Ditampilkan maksimal satu pola yang sedang menuju PRZ (titik C dalam 40 bar terakhir, kotak memanjang ke kanan) dan dua pola selesai dalam 100 bar terakhir, beserta level batal (di kartu Rincian sinyal). Hanya pelengkap visual, tidak ikut skor sinyal.'],
     ['Vol/MA20', 'Volume bar terakhir dibanding rata-rata 20 bar sebelumnya. Di atas 1,5× berarti pergerakan didukung volume.'],
     ['Skor', 'Sentuh 3 · dekati 1,5 · tiap divergensi bullish 2,5 · pivot divergensi di zona EMA +1,5 · EMA menanjak +0,5 · pivot terkonfirmasi +0,5. Divergensi bearish tidak masuk skor; tampil sebagai peringatan.'],
@@ -1560,6 +1582,51 @@ function analyzeAny(s) {
   return { status: 'nodata', bars: n, close: s.c[n - 1], date: s.t[n - 1], div: {}, score: -1, touchIdx: -1, series: { e: Engine.ema(s.c, p.emaLen), r: Engine.rsi(s.c, p.rsiLen) }, rsi: Engine.rsi(s.c, p.rsiLen)[n - 1] };
 }
 
+/* ===== Tesis makro → industri untuk trade idea ===== */
+const SIKAP = { mendukung: 'Mendukung', campuran: 'Campuran', netral: 'Netral', menekan: 'Menekan' };
+const skBadge = (k) => `<span class="sk sk-${esc(k)}">${esc(SIKAP[k] || k)}</span>`;
+async function loadTesis() {
+  try { const rs = await fetch('tesis.json', { cache: 'no-cache' }); TESIS = rs.ok ? await rs.json() : null; } catch { TESIS = null; }
+  if (state.selected) { const r = state.byT[state.selected]; if (r) renderTesis(state.selected, r); }
+}
+function tesisLevels(t) {
+  if (!TESIS) return [];
+  const m = META && META[t], out = [];
+  if (TESIS.makro) out.push({ lv: TESIS.makro.judul || 'Makro Indonesia', ...TESIS.makro });
+  if (m && TESIS.sektor && TESIS.sektor[m.s]) out.push({ lv: 'Sektor', sub: m.s, ...TESIS.sektor[m.s] });
+  if (m && TESIS.industri) { const k = [m.si, m.i, m.ss].find(x => x && TESIS.industri[x]); if (k) out.push({ lv: 'Industri', sub: TESIS.industri[k].judul || k, ...TESIS.industri[k] }); }
+  if (TESIS.saham && TESIS.saham[t]) out.push({ lv: 'Emiten', sub: TESIS.saham[t].industri || TESIS.saham[t].nama, ...TESIS.saham[t] });
+  return out;
+}
+function renderTesis(t, r) {
+  const box = $('tesisArea'); if (!box) return;
+  if (!r || !r.idea) { box.innerHTML = ''; return; }
+  const L = tesisLevels(t);
+  if (!L.length) { box.innerHTML = TESIS ? `<div class="callout none">${icon('info')}<div>Belum ada analisa makro hingga industri untuk ${esc(t)}.</div></div>` : ''; return; }
+  const st = TESIS.saham && TESIS.saham[t];
+  const score = L.reduce((a, x) => a + (x.sikap === 'mendukung' ? 1 : x.sikap === 'menekan' ? -1 : 0), 0);
+  const overall = st ? st.sikap : score >= 2 ? 'mendukung' : score <= -2 ? 'menekan' : 'campuran';
+  const link = (x) => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
+  const item = (x) => `<li class="s-${esc(x.sikap)}">
+      <div class="lv"><b>${esc(x.lv)}</b>${skBadge(x.sikap)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div>
+      <p>${esc(x.ringkas || '')}</p>
+      ${(x.poin && x.poin.length) || x.implikasi || (x.risiko && x.risiko.length) ? `<details><summary>Rincian</summary>
+        ${x.poin && x.poin.length ? `<ul>${x.poin.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+        ${x.implikasi ? `<ul><li><b>Implikasi:</b> ${esc(x.implikasi)}</li></ul>` : ''}
+        ${x.risiko && x.risiko.length ? `<div class="rk">Risiko</div><ul>${x.risiko.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+        ${x.sumber && x.sumber.length ? `<div class="src">Sumber: ${x.sumber.map(link).join(' · ')}</div>` : ''}
+      </details>` : ''}
+    </li>`;
+  const missing = !st ? '<p class="tsf">Belum ada analisa khusus emiten ini; yang tampil hanya konteks makro, sektor, dan industri.</p>' : '';
+  box.innerHTML = `<section class="tesis" aria-labelledby="tsH">
+      <div class="tsh"><h4 id="tsH">Tesis makro → industri</h4>${skBadge(overall)}</div>
+      ${st && st.kesimpulan ? `<p class="tsk">${esc(st.kesimpulan)}</p>` : ''}
+      <ol>${L.map(item).join('')}</ol>
+      ${missing}
+      <p class="tsf">Per ${esc(fmtDate(TESIS.diperbarui))} · ${esc(TESIS.catatan || '')}</p>
+    </section>`;
+}
+
 /* ===== Detail saham ===== */
 let charts = null, tfToken = 0, detailKey = '';
 function destroyCharts() { if (charts) { try { charts.a.remove(); charts.b.remove(); if (charts.c) charts.c.remove(); } catch {} charts = null; } }
@@ -1594,9 +1661,11 @@ function renderDetail(force) {
       </div>
       <div class="tfbar" role="group" aria-label="Timeframe grafik">${TFS.map(x => `<button type="button" data-tf="${x.k}" aria-pressed="${state.tf === x.k}" title="${esc(x.name)}">${x.label}</button>`).join('')}</div>
       <div id="tfArea" class="tfarea"></div>
+      <div id="tesisArea"></div>
       ${real ? `<div class="extlinks"><a class="btn" href="https://www.tradingview.com/chart/?symbol=IDX%3A${encodeURIComponent(t)}" target="_blank" rel="noopener">${icon('ext')}TradingView</a><a class="btn" href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}.JK" target="_blank" rel="noopener">${icon('ext')}Yahoo Finance</a></div>` : ''}
       <p class="disclaimer">Bukan rekomendasi beli atau jual. Konfirmasi dengan analisis Anda sendiri.</p>
     </div>`;
+  renderTesis(t, r);
   renderTF();
 }
 
@@ -1635,7 +1704,7 @@ async function renderTF() {
     ${call}
     <div class="ranges" id="ranges">${tf.ranges.map(([v, l]) => `<button type="button" data-r="${v}" aria-pressed="${rng === v}">${l}</button>`).join('')}</div>
     <div class="chartwrap" id="chartArea">
-      <div class="legend"><span><i style="background:var(--ema)"></i>EMA${p.emaLen}</span><span><i style="background:var(--up)"></i>Bullish div</span><span><i style="background:var(--hidden)"></i>Hidden bull</span><span><i style="background:var(--down)"></i>Bearish div</span><span><i style="background:var(--hbear)"></i>Hidden bear</span><span><i style="background:var(--rsi)"></i>RSI(${p.rsiLen})</span><span><i style="background:var(--macd)"></i>MACD(${p.macdFast},${p.macdSlow},${p.macdSig})</span><button type="button" class="lgbtn" id="fvgToggle" aria-pressed="${state.showFVG}" title="Tampilkan/sembunyikan Fair Value Gap"><i class="fvgsw"></i>FVG<span id="fvgCount"></span></button><button type="button" class="lgbtn" id="harmToggle" aria-pressed="${state.showHarm}" title="Tampilkan/sembunyikan harmonic pattern dan PRZ"><i class="harmsw"></i>Harmonic<span id="harmCount"></span></button></div>
+      <div class="legend"><span><i style="background:var(--ema)"></i>EMA${p.emaLen}</span><span><i style="background:var(--up)"></i>Bullish div</span><span><i style="background:var(--hidden)"></i>Hidden bull</span><span><i style="background:var(--down)"></i>Bearish div</span><span><i style="background:var(--hbear)"></i>Hidden bear</span><span><i style="background:var(--rsi)"></i>RSI(${p.rsiLen})</span><span><i style="background:var(--macd)"></i>MACD(${p.macdFast},${p.macdSlow},${p.macdSig})</span><button type="button" class="lgbtn" id="harmToggle" aria-pressed="${state.showHarm}" title="Tampilkan/sembunyikan harmonic pattern dan PRZ"><i class="harmsw"></i>Harmonic<span id="harmCount"></span></button></div>
       <div id="cPrice"></div>
       <div id="cRsi"></div>
       <div class="flab">MACD ${p.macdFast}, ${p.macdSlow}, ${p.macdSig}</div><div id="cMacd"></div>
@@ -1699,28 +1768,6 @@ function applyRange() {
   const n = charts.n, bars = state.rangeBy[state.tf];
   const rg = { from: bars ? Math.max(0, n - bars) : 0, to: n + (charts.pad || 2) };
   for (const ch of [charts.a, charts.b, charts.c]) if (ch) ch.timeScale().setVisibleLogicalRange(rg);
-}
-/* ===== Fair Value Gap ===== */
-const FVG_MIN = { '1wk': 0.5, '1d': 0.3, '4h': 0.2, '1h': 0.15, '15m': 0.1 };
-function computeFVG(s, minPct) {
-  const n = s.c.length, gaps = [];
-  for (let i = 2; i < n; i++) {
-    const ref = s.c[i - 1];
-    if (s.l[i] > s.h[i - 2] && (s.l[i] - s.h[i - 2]) / ref * 100 >= minPct) gaps.push({ bull: true, i0: i - 1, hi: s.l[i], lo: s.h[i - 2] });
-    else if (s.h[i] < s.l[i - 2] && (s.l[i - 2] - s.h[i]) / ref * 100 >= minPct) gaps.push({ bull: false, i0: i - 1, hi: s.l[i - 2], lo: s.h[i] });
-  }
-  const active = [];
-  for (const g of gaps) {
-    let hi = g.hi, lo = g.lo, filled = false;
-    for (let j = g.i0 + 2; j < n; j++) {
-      if (g.bull) { if (s.l[j] <= lo) { filled = true; break; } if (s.l[j] < hi) hi = s.l[j]; }
-      else { if (s.h[j] >= hi) { filled = true; break; } if (s.h[j] > lo) lo = s.h[j]; }
-    }
-    if (!filled && hi > lo) active.push({ ...g, hi, lo });
-  }
-  const px = s.c[n - 1], dist = (g) => g.bull ? Math.max(0, px - g.hi) : Math.max(0, g.lo - px);
-  const near = (arr) => arr.sort((a, b) => dist(a) - dist(b) || b.i0 - a.i0).slice(0, 4);
-  return [...near(active.filter(g => g.bull)), ...near(active.filter(g => !g.bull))];
 }
 /* Harmonic pattern: deteksi ada di engine.js (dipakai juga untuk trade idea) */
 const computeHarmonics = (s) => Engine.computeHarmonics(s);
@@ -1819,35 +1866,6 @@ function hexA(hex, a) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim()); if (!m) return hex;
   const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 }
-class FVGPrimitive {
-  constructor(zones, col) { this.z = zones; this.col = col; this.view = { zOrder: () => 'bottom', renderer: () => ({ draw: (t) => this.draw(t) }) }; }
-  attached({ chart, series }) { this.chart = chart; this.series = series; }
-  detached() {}
-  updateAllViews() {}
-  paneViews() { return [this.view]; }
-  draw(target) {
-    if (!this.chart) return;
-    target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
-      const ts = this.chart.timeScale();
-      ctx.font = '600 10px ' + (css('--f') || 'sans-serif');
-      const labels = [];
-      for (const g of this.z) {
-        const x = ts.logicalToCoordinate(g.i0);
-        const y1 = this.series.priceToCoordinate(g.hi), y2 = this.series.priceToCoordinate(g.lo);
-        if (x == null || y1 == null || y2 == null) continue;
-        const left = Math.max(0, x), w = mediaSize.width - left;
-        if (w <= 0) continue;
-        const top = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1));
-        const c = g.bull ? this.col.up : this.col.down;
-        ctx.fillStyle = hexA(c, 0.13); ctx.fillRect(left, top, w, h);
-        ctx.fillStyle = hexA(c, 0.55); ctx.fillRect(left, top, w, 1); ctx.fillRect(left, top + h - 1, w, 1);
-        const ly = top + Math.min(h, 22) / 2 + 4;
-        if (x >= 0 && h >= 11 && !labels.some(q => Math.abs(q.y - ly) < 12 && Math.abs(q.x - left) < 34)) { labels.push({ x: left, y: ly }); ctx.fillStyle = hexA(c, 0.9); ctx.fillText('FVG', left + 4, ly); }
-      }
-    });
-  }
-}
-
 function drawCharts(s, r, tf) {
   const p = state.params;
   if (typeof LightweightCharts === 'undefined') { $('chartArea').innerHTML = '<div class="cfail">Pustaka grafik gagal dimuat. Statistik dan rincian sinyal tetap berlaku.</div>'; return; }
@@ -1860,12 +1878,6 @@ function drawCharts(s, r, tf) {
   const pf = s.c[s.c.length - 1] >= 100 ? { type: 'price', precision: 0, minMove: 1 } : { type: 'price', precision: 1, minMove: 0.1 };
   const candles = a.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down, priceLineVisible: true, priceLineColor: css('--muted'), priceFormat: pf });
   candles.setData(s.t.map((t, i) => ({ time: t, open: s.o[i], high: s.h[i], low: s.l[i], close: s.c[i] })));
-  const fvg = computeFVG(s, FVG_MIN[tf ? tf.k : '1d'] ?? 0.3);
-  const nb = fvg.filter(g => g.bull).length, ns = fvg.length - nb;
-  const fc = $('fvgCount'); if (fc) fc.textContent = fvg.length ? ` · ${nb}↑ ${ns}↓` : ' · 0';
-  if (state.showFVG && fvg.length && typeof candles.attachPrimitive === 'function') {
-    try { candles.attachPrimitive(new FVGPrimitive(fvg, { up, down })); } catch {}
-  }
   const harm = computeHarmonics(s);
   const hc = $('harmCount'); if (hc) hc.textContent = ` · ${harm.length}`;
   let harmPad = 2;
@@ -2011,7 +2023,6 @@ document.addEventListener('click', (e) => {
   const rg = e.target.closest('#ranges button');
   if (rg) { const v = +rg.dataset.r; state.rangeBy[state.tf] = v; LS.set('scr.rangeBy2', state.rangeBy); document.querySelectorAll('#ranges button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === v))); applyRange(); return; }
   if (e.target.closest('#harmToggle')) { state.showHarm = !state.showHarm; LS.set('scr.harm', state.showHarm); renderTF(); return; }
-  if (e.target.closest('#fvgToggle')) { state.showFVG = !state.showFVG; LS.set('scr.fvg', state.showFVG); renderTF(); return; }
   const tfb = e.target.closest('[data-tf]');
   if (tfb) { state.tf = tfb.dataset.tf; LS.set('scr.tf', state.tf); document.querySelectorAll('[data-tf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === state.tf))); renderTF(); return; }
   if (e.target.closest('#dBack')) { if (navInApp) { navInApp = false; history.back(); } else location.hash = state.tab; return; }
@@ -2070,6 +2081,7 @@ async function reloadData(afterUpdate = false) {
     const d = validateDataset(await rs.json());
     const origin = d.source || 'data.json';
     state.siteData = { d, origin };
+    loadTesis();
     tfCache.clear(); loadedBuckets.clear();
     await setData(d, origin, false);
     detailKey = '';
@@ -2172,6 +2184,7 @@ async function boot() {
   fillParams();
   let d = null, origin = '';
   try { const rs = await fetch('data.json', { cache: 'no-cache' }); if (rs.ok) { d = validateDataset(await rs.json()); origin = (d.source || 'data.json'); state.siteData = { d, origin }; } } catch {}
+  loadTesis();
   const lastOf = (x) => x.summary ? (x.asof || '') : (Object.values(x.series).map(s => s.t[s.t.length - 1]).sort().pop() || '');
   const saved = await idbGet('dataset');
   if (saved) { try { const sd = validateDataset(saved); if (!d || lastOf(sd) > lastOf(d)) { d = sd; origin = 'Unggahan tersimpan di peramban ini'; } } catch {} }

@@ -124,6 +124,7 @@ fs.rmSync(P('site'), { recursive: true, force: true });
 execFileSync('node', [P('scripts', 'build_all.js'), P('work', 'yahoo.json.gz'), P('work', 'bei.json'), P('site'), P('work', 'names.json')],
   { stdio: 'inherit', env: { ...process.env, CUTOFF } });
 fs.copyFileSync(P('index.html'), P('site', 'index.html'));
+if (fs.existsSync(P('tesis.json'))) fs.copyFileSync(P('tesis.json'), P('site', 'tesis.json'));
 // Catatan pembaruan: juga menjaga jadwal GitHub Actions tetap aktif (jadwal dimatikan bila repositori 60 hari tanpa commit)
 const SR = JSON.parse(fs.readFileSync(P('site', 'data.json'))).R;
 const ringkas = (f) => Object.entries(SR).filter(([, x]) => f(x));
