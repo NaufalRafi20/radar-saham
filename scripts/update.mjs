@@ -125,6 +125,13 @@ execFileSync('node', [P('scripts', 'build_all.js'), P('work', 'yahoo.json.gz'), 
   { stdio: 'inherit', env: { ...process.env, CUTOFF } });
 fs.copyFileSync(P('index.html'), P('site', 'index.html'));
 // Catatan pembaruan: juga menjaga jadwal GitHub Actions tetap aktif (jadwal dimatikan bila repositori 60 hari tanpa commit)
-fs.writeFileSync(P('state', 'last_update.json'), JSON.stringify({ waktu: new Date().toISOString(), candleTerakhir: CUTOFF, yahooGagal: Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length])) }, null, 1));
+const SR = JSON.parse(fs.readFileSync(P('site', 'data.json'))).R;
+const ringkas = (f) => Object.entries(SR).filter(([, x]) => f(x));
+fs.writeFileSync(P('state', 'last_update.json'), JSON.stringify({
+  waktu: new Date().toISOString(), candleTerakhir: CUTOFF,
+  yahooGagal: Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length])),
+  tradeIdea: ringkas((x) => x.id).sort((a, b) => b[1].id.sc - a[1].id.sc).map(([t, x]) => ({ kode: t, pola: x.id.n, skor: x.id.sc, harga: x.c, ubah: x.ch, prz: [x.id.lo, x.id.hi], stop: x.id.sl, target1: x.id.t1, target2: x.id.t2, rr: [x.id.r1, x.id.r2], divergensi: x.id.w })),
+  przArea: ringkas((x) => x.pz).map(([t, x]) => ({ kode: t, arah: x.pz.b ? 'bullish' : 'bearish', pola: x.pz.n, prz: [x.pz.lo, x.pz.hi], harga: x.c, ubah: x.ch, titikD: x.pz.dd }))
+}, null, 1));
 fs.writeFileSync(P('site', '.nojekyll'), '');
 log('Selesai.');
