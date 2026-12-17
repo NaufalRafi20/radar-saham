@@ -1,28 +1,49 @@
 {
   "versi": 1,
-  "diperbarui": "2026-12-16",
+  "diperbarui": "2026-12-17",
   "catatan": "Analisa pendukung trade idea, disusun dari berita dan data publik. Diperbarui manual, tidak ikut pembaruan harga otomatis.",
   "makro": {
     "judul": "Makro Indonesia",
     "sikap": "campuran",
-    "ringkas": "Ekonomi domestik tumbuh solid, tetapi suku bunga tinggi, rupiah lemah, dan arus keluar dana asing masih menekan pasar saham.",
+    "ringkas": "Ekonomi domestik tumbuh solid, tetapi BI-Rate yang naik ke 6,25%, rupiah lemah, dan arus keluar dana asing masih menekan pasar saham.",
     "poin": [
       "PDB kuartal III 2026 tumbuh 5,47% yoy, naik dari 5,29% pada kuartal II; industri pengolahan menjadi sumber pertumbuhan terbesar.",
       "PMI manufaktur November 2026 naik ke 54,8, tertinggi sejak Oktober 2021 dan ekspansi tiga bulan berturut-turut.",
       "Inflasi November 2026 3,01% yoy (inti 2,41%), masih dalam sasaran BI 2,5±1%.",
-      "BI-Rate dinaikkan ke 6,00% pada November 2026 (naik 125 bps sepanjang 2026) untuk menjaga rupiah; hasil RDG 15–16 Desember 2026 belum keluar saat analisa ini disusun (konsensus mayoritas: tahan 6%, sebagian memperkirakan naik 25 bps).",
+      "BI kembali menaikkan BI-Rate 25 bps menjadi 6,25% pada RDG 15–16 Desember 2026 (total naik 150 bps sepanjang 2026), kenaikan kedua dalam kurang dari sebulan, untuk menjaga rupiah.",
       "The Fed menaikkan suku bunga ke 4,00–4,25% pada 9 Desember 2026 dan memproyeksikan 4,6% pada akhir 2027, sehingga tekanan pada rupiah dan arus modal bisa berlanjut.",
       "Rupiah di kisaran Rp18.400 per dolar AS; asing mencatat jual bersih sekitar Rp133 triliun di pasar reguler sepanjang 2026 dan IHSG turun ±40% dari awal tahun ke 5.194 (11 Desember)."
     ],
     "implikasi": "Sentimen pasar secara umum belum mendukung posisi beli. Emiten berpendapatan dolar atau berbasis komoditas lebih terlindungi daripada emiten yang sensitif suku bunga.",
     "sumber": [
-      { "t": "Bisnis: Pertumbuhan ekonomi kuartal III/2026 capai 5,47%", "u": "https://ekonomi.bisnis.com/read/20261105/9/2018647/breaking-pertumbuhan-ekonomi-kuartal-iii2026-capai-547" },
-      { "t": "KabarBursa: Inflasi November melandai 3,01%, PMI manufaktur menguat", "u": "https://www.kabarbursa.com/makro/inflasi-november-melandai-301-persen-pmi-manufaktur-menguat" },
-      { "t": "Bisnis: BI Rate naik ke 6%", "u": "https://finansial.bisnis.com/read/20261119/11/2022639/bi-rate-naik-ke-6-stabilitas-rupiah-jadi-prioritas-kebijakan" },
-      { "t": "ANTARA: BI-Rate diproyeksikan tetap 6 persen, peluang naik masih terbuka", "u": "https://www.antaranews.com/berita/5923148/bi-rate-diproyeksikan-tetap-6-persen-peluang-naik-masih-terbuka" },
-      { "t": "Bisnis: Bunga The Fed naik ke 4,25 persen", "u": "https://ekonomi.bisnis.com/read/20261210/620/2028353/bunga-the-fed-naik-ke-425-persen-ini-proyeksi-ekonomi-as" },
-      { "t": "EmitenNews: Sepanjang tahun, investor asing bawa lari Rp133,1 T", "u": "https://emitennews.com/news/sepanjang-tahun-investor-asing-bawa-lari-rp1331t-dari-pasar-saham-ri" },
-      { "t": "Kompas: Rupiah menguat ke Rp18.400 jelang pengumuman BI Rate", "u": "https://money.kompas.com/read/2026/12/16/092445026/rupiah-menguat-ke-rp-18400-per-dollar-as-jelang-pengumuman-bi-rate" }
+      {
+        "t": "Bisnis: Pertumbuhan ekonomi kuartal III/2026 capai 5,47%",
+        "u": "https://ekonomi.bisnis.com/read/20261105/9/2018647/breaking-pertumbuhan-ekonomi-kuartal-iii2026-capai-547"
+      },
+      {
+        "t": "KabarBursa: Inflasi November melandai 3,01%, PMI manufaktur menguat",
+        "u": "https://www.kabarbursa.com/makro/inflasi-november-melandai-301-persen-pmi-manufaktur-menguat"
+      },
+      {
+        "t": "Bisnis: BI Rate naik ke 6%",
+        "u": "https://finansial.bisnis.com/read/20261119/11/2022639/bi-rate-naik-ke-6-stabilitas-rupiah-jadi-prioritas-kebijakan"
+      },
+      {
+        "t": "Bisnis: Bunga The Fed naik ke 4,25 persen",
+        "u": "https://ekonomi.bisnis.com/read/20261210/620/2028353/bunga-the-fed-naik-ke-425-persen-ini-proyeksi-ekonomi-as"
+      },
+      {
+        "t": "EmitenNews: Sepanjang tahun, investor asing bawa lari Rp133,1 T",
+        "u": "https://emitennews.com/news/sepanjang-tahun-investor-asing-bawa-lari-rp1331t-dari-pasar-saham-ri"
+      },
+      {
+        "t": "Kompas: Rupiah menguat ke Rp18.400 jelang pengumuman BI Rate",
+        "u": "https://money.kompas.com/read/2026/12/16/092445026/rupiah-menguat-ke-rp-18400-per-dollar-as-jelang-pengumuman-bi-rate"
+      },
+      {
+        "t": "CNBC Indonesia: BI Rate naik 25 bps menjadi 6,25%",
+        "u": "https://www.cnbcindonesia.com/market/20261216132552-17-794738/breaking-bi-rate-naik-25-bps-menjadi-625"
+      }
     ]
   },
   "sektor": {
@@ -36,9 +57,18 @@
         "Xeneta memperkirakan tarif peti kemas turun tajam pada 2027 karena banjir kapasitas kapal baru dan kembalinya rute Laut Merah."
       ],
       "sumber": [
-        { "t": "Hellenic Shipping News: Hormuz closure boost freight rates to 3-year highs", "u": "https://www.hellenicshippingnews.com/?p=1142048" },
-        { "t": "SINO Lane Tracker Oktober 2026", "u": "https://www.sino-shipping.com/ms/lane-tracker/2026-10/" },
-        { "t": "Seatrade Maritime: Container rates to plummet in 2027", "u": "https://www.seatrade-maritime.com/containers/container-rates-to-plummet-in-2027" }
+        {
+          "t": "Hellenic Shipping News: Hormuz closure boost freight rates to 3-year highs",
+          "u": "https://www.hellenicshippingnews.com/?p=1142048"
+        },
+        {
+          "t": "SINO Lane Tracker Oktober 2026",
+          "u": "https://www.sino-shipping.com/ms/lane-tracker/2026-10/"
+        },
+        {
+          "t": "Seatrade Maritime: Container rates to plummet in 2027",
+          "u": "https://www.seatrade-maritime.com/containers/container-rates-to-plummet-in-2027"
+        }
       ]
     },
     "Barang Konsumen Primer": {
@@ -50,8 +80,14 @@
         "Dunia usaha menyebut tekanan daya beli dan kenaikan biaya produksi sebagai tantangan menjelang 2027."
       ],
       "sumber": [
-        { "t": "Katadata: Konsumsi rumah tangga penyumbang pertumbuhan ekonomi", "u": "https://katadata.co.id/amp/foto/6aedb6dd21aae/foto-konsumsi-rumah-tangga-sebagai-penyumbang-pertumbuhan-ekonomi/" },
-        { "t": "Bisnis: Pertumbuhan ekonomi 5,47%, dunia usaha masih wait and see", "u": "https://ekonomi.bisnis.com/read/20261109/12/2019555/pertumbuhan-ekonomi-547-dunia-usaha-masih-wait-and-see" }
+        {
+          "t": "Katadata: Konsumsi rumah tangga penyumbang pertumbuhan ekonomi",
+          "u": "https://katadata.co.id/amp/foto/6aedb6dd21aae/foto-konsumsi-rumah-tangga-sebagai-penyumbang-pertumbuhan-ekonomi/"
+        },
+        {
+          "t": "Bisnis: Pertumbuhan ekonomi 5,47%, dunia usaha masih wait and see",
+          "u": "https://ekonomi.bisnis.com/read/20261109/12/2019555/pertumbuhan-ekonomi-547-dunia-usaha-masih-wait-and-see"
+        }
       ]
     },
     "Energi": {
@@ -64,8 +100,14 @@
         "BMI memperkirakan rata-rata Newcastle turun ke US$125/ton pada 2027; DSI juga akan mengenakan biaya layanan ekspor komoditas."
       ],
       "sumber": [
-        { "t": "Bloomberg Technoz: Harga batu bara diproyeksi menguat moderat Q1 2027", "u": "https://www.bloombergtechnoz.com/detail-news/130417/efek-rkab-ri-harga-batu-bara-diproyeksi-menguat-moderat-q1-2027/2" },
-        { "t": "Bloomberg Technoz: Harga batu bara 2026 diramal US$134/ton", "u": "https://www.bloombergtechnoz.com/detail-news/127172/harga-batu-bara-2026-diramal-us-134-ton-efek-peralihan-dari-lng/2" }
+        {
+          "t": "Bloomberg Technoz: Harga batu bara diproyeksi menguat moderat Q1 2027",
+          "u": "https://www.bloombergtechnoz.com/detail-news/130417/efek-rkab-ri-harga-batu-bara-diproyeksi-menguat-moderat-q1-2027/2"
+        },
+        {
+          "t": "Bloomberg Technoz: Harga batu bara 2026 diramal US$134/ton",
+          "u": "https://www.bloombergtechnoz.com/detail-news/127172/harga-batu-bara-2026-diramal-us-134-ton-efek-peralihan-dari-lng/2"
+        }
       ]
     },
     "Keuangan": {
@@ -74,13 +116,22 @@
       "poin": [
         "Kredit perbankan tumbuh 13,21% yoy pada Oktober 2026 menjadi Rp9.306,5 triliun; kredit investasi tumbuh tertinggi 21,32%.",
         "Permodalan kuat: CAR 24,23% (Oktober) dan NPL 2,07% (September).",
-        "NIM turun ke 4,29% pada September 2026 dari 4,58% setahun sebelumnya karena biaya dana naik seiring BI-Rate.",
+        "NIM turun ke 4,29% pada September 2026 dari 4,58% setahun sebelumnya; kenaikan BI-Rate ke 6,25% pada Desember berpotensi menambah tekanan biaya dana.",
         "Asing banyak menjual saham bank besar (BBRI, BMRI, BBCA) selama Desember."
       ],
       "sumber": [
-        { "t": "Bisnis: OJK sebut kredit perbankan melambat jadi 13,21%", "u": "https://finansial.bisnis.com/read/20261208/90/2027787/ojk-sebut-kredit-perbankan-melambat-jadi-1321-pada-oktober-2026" },
-        { "t": "Katadata: OJK catat kredit perbankan 13,21% pada Oktober 2026", "u": "https://katadata.co.id/finansial/bursa/6b17b1117cdf6/ojk-catat-kredit-perbankan-melambat-jadi-13-21-pada-oktober-2026" },
-        { "t": "Bisnis: NIM turun ke 4,29%", "u": "https://finansial.bisnis.com/read/20261105/90/2018802/bisnis-bank-tertekan-bi-rate-kurs-rupiah-nim-turun-ke-429" }
+        {
+          "t": "Bisnis: OJK sebut kredit perbankan melambat jadi 13,21%",
+          "u": "https://finansial.bisnis.com/read/20261208/90/2027787/ojk-sebut-kredit-perbankan-melambat-jadi-1321-pada-oktober-2026"
+        },
+        {
+          "t": "Katadata: OJK catat kredit perbankan 13,21% pada Oktober 2026",
+          "u": "https://katadata.co.id/finansial/bursa/6b17b1117cdf6/ojk-catat-kredit-perbankan-melambat-jadi-13-21-pada-oktober-2026"
+        },
+        {
+          "t": "Bisnis: NIM turun ke 4,29%",
+          "u": "https://finansial.bisnis.com/read/20261105/90/2018802/bisnis-bank-tertekan-bi-rate-kurs-rupiah-nim-turun-ke-429"
+        }
       ]
     },
     "Barang Konsumen Non-Primer": {
@@ -92,8 +143,14 @@
         "Gaikindo menilai prospek 2027 sangat bergantung pada daya beli; suku bunga kredit kendaraan yang naik menjadi risiko."
       ],
       "sumber": [
-        { "t": "Kontan: Penjualan mobil naik 19,2% hingga November 2026", "u": "https://industri.kontan.co.id/news/penjualan-mobil-naik-192-hingga-november-2026-gaikindo-soroti-daya-beli" },
-        { "t": "Kontan: Penjualan mobil 2026 tumbuh 19,2%", "u": "https://industri.kontan.co.id/news/penjualan-mobil-2026-tumbuh-192-segmen-lcgc-masih-tertekan" }
+        {
+          "t": "Kontan: Penjualan mobil naik 19,2% hingga November 2026",
+          "u": "https://industri.kontan.co.id/news/penjualan-mobil-naik-192-hingga-november-2026-gaikindo-soroti-daya-beli"
+        },
+        {
+          "t": "Kontan: Penjualan mobil 2026 tumbuh 19,2%",
+          "u": "https://industri.kontan.co.id/news/penjualan-mobil-2026-tumbuh-192-segmen-lcgc-masih-tertekan"
+        }
       ]
     },
     "Properti & Real Estat": {
@@ -105,8 +162,14 @@
         "Insentif PPN DTP hunian berlaku hingga 2026 dan direncanakan lanjut ke 2027."
       ],
       "sumber": [
-        { "t": "Kontan: Daya beli lesu, kinerja emiten properti berpotensi melambat hingga 2027", "u": "https://investasi.kontan.co.id/news/daya-beli-lesu-kinerja-emiten-properti-berpotensi-melambat-hingga-2027" },
-        { "t": "Bisnis: Era suku bunga tinggi, CTRA kaji ulang target marketing sales", "u": "https://market.bisnis.com/read/20260624/192/1982996/era-suku-bunga-tinggi-ciputra-ctra-kaji-ulang-target-marketing-sales" }
+        {
+          "t": "Kontan: Daya beli lesu, kinerja emiten properti berpotensi melambat hingga 2027",
+          "u": "https://investasi.kontan.co.id/news/daya-beli-lesu-kinerja-emiten-properti-berpotensi-melambat-hingga-2027"
+        },
+        {
+          "t": "Bisnis: Era suku bunga tinggi, CTRA kaji ulang target marketing sales",
+          "u": "https://market.bisnis.com/read/20260624/192/1982996/era-suku-bunga-tinggi-ciputra-ctra-kaji-ulang-target-marketing-sales"
+        }
       ]
     },
     "Infrastruktur": {
@@ -118,9 +181,18 @@
         "Merger BUMN Karya diundur ke 2027."
       ],
       "sumber": [
-        { "t": "Investortrust: Biaya spektrum turun, prospek ISAT, EXCL, TLKM makin cerah", "u": "https://investortrust.id/market/109412/biaya-spektrum-turun-prospek-saham-isat-excl-dan-tlkm-makin-cerah-ini-target-harganya" },
-        { "t": "Kontan: Prospek emiten konstruksi masih menantang", "u": "https://investasi.kontan.co.id/news/prospek-emiten-konstruksi-masih-menantang-ini-rekomendasi-analis" },
-        { "t": "Kontan: Rencana merger mundur ke 2027", "u": "https://investasi.kontan.co.id/news/rencana-merger-mundur-ke-2027-bagaimana-prospek-emiten-bumn-karya" }
+        {
+          "t": "Investortrust: Biaya spektrum turun, prospek ISAT, EXCL, TLKM makin cerah",
+          "u": "https://investortrust.id/market/109412/biaya-spektrum-turun-prospek-saham-isat-excl-dan-tlkm-makin-cerah-ini-target-harganya"
+        },
+        {
+          "t": "Kontan: Prospek emiten konstruksi masih menantang",
+          "u": "https://investasi.kontan.co.id/news/prospek-emiten-konstruksi-masih-menantang-ini-rekomendasi-analis"
+        },
+        {
+          "t": "Kontan: Rencana merger mundur ke 2027",
+          "u": "https://investasi.kontan.co.id/news/rencana-merger-mundur-ke-2027-bagaimana-prospek-emiten-bumn-karya"
+        }
       ]
     },
     "Barang Baku": {
@@ -132,8 +204,14 @@
         "Rupiah di atas Rp18.000 per dolar AS memperbesar biaya bahan baku impor bagi produsen kimia dan bahan bangunan."
       ],
       "sumber": [
-        { "t": "Databoks: Harga nikel 11 Desember 2026", "u": "https://databoks.katadata.co.id/en/market/statistics/fb73cc493c80e11/nickel-commodity-price-for-3month-forward-contract-traded-this-morning-at-us15230-ton-friday-11-december-2026" },
-        { "t": "Katadata: Harga nikel naik imbas pemangkasan RKAB", "u": "https://katadata.co.id/amp/berita/industri/6a59eba7ef76a/harga-nikel-dunia-naik-2-4-imbas-pemangkasan-rkab-indonesia" }
+        {
+          "t": "Databoks: Harga nikel 11 Desember 2026",
+          "u": "https://databoks.katadata.co.id/en/market/statistics/fb73cc493c80e11/nickel-commodity-price-for-3month-forward-contract-traded-this-morning-at-us15230-ton-friday-11-december-2026"
+        },
+        {
+          "t": "Katadata: Harga nikel naik imbas pemangkasan RKAB",
+          "u": "https://katadata.co.id/amp/berita/industri/6a59eba7ef76a/harga-nikel-dunia-naik-2-4-imbas-pemangkasan-rkab-indonesia"
+        }
       ]
     }
   },
@@ -149,10 +227,22 @@
         "DSI berencana memungut biaya layanan ekspor sawit mulai 1 Januari 2027 (rencana 0,5% nilai pengiriman); emiten berporsi ekspor besar paling terdampak."
       ],
       "sumber": [
-        { "t": "Pasardana: Harga rata-rata CPO 2027 bisa capai US$1.077 per ton", "u": "https://pasardana.id/news/2026/12/9/harga-rata-rata-cpo-pada-2027-bisa-mencapai-usd-1-077-per-ton" },
-        { "t": "IDX Channel: Harga CPO melemah, kekhawatiran stok tinggi", "u": "https://www.rctiplus.com/news/detail/idxchannel/5535487/harga-cpo-melemah--kekhawatiran-stok-tinggi-tekan-prospek-pasar" },
-        { "t": "Katadata: Produksi sawit terancam susut, harga CPO bisa melonjak", "u": "https://katadata.co.id/berita/energi/6ab669c4edc11/produksi-sawit-indonesia-dan-malaysia-terancam-susut-harga-cpo-bisa-melonjak" },
-        { "t": "Katadata: Biaya ekspor CPO dari DSI berpotensi tekan emiten sawit", "u": "https://katadata.co.id/berita/industri/6b08e89749da5/biaya-ekspor-cpo-dari-dsi-berpotensi-tekan-emiten-sawit-smar-paling-terdampak" }
+        {
+          "t": "Pasardana: Harga rata-rata CPO 2027 bisa capai US$1.077 per ton",
+          "u": "https://pasardana.id/news/2026/12/9/harga-rata-rata-cpo-pada-2027-bisa-mencapai-usd-1-077-per-ton"
+        },
+        {
+          "t": "IDX Channel: Harga CPO melemah, kekhawatiran stok tinggi",
+          "u": "https://www.rctiplus.com/news/detail/idxchannel/5535487/harga-cpo-melemah--kekhawatiran-stok-tinggi-tekan-prospek-pasar"
+        },
+        {
+          "t": "Katadata: Produksi sawit terancam susut, harga CPO bisa melonjak",
+          "u": "https://katadata.co.id/berita/energi/6ab669c4edc11/produksi-sawit-indonesia-dan-malaysia-terancam-susut-harga-cpo-bisa-melonjak"
+        },
+        {
+          "t": "Katadata: Biaya ekspor CPO dari DSI berpotensi tekan emiten sawit",
+          "u": "https://katadata.co.id/berita/industri/6b08e89749da5/biaya-ekspor-cpo-dari-dsi-berpotensi-tekan-emiten-sawit-smar-paling-terdampak"
+        }
       ]
     },
     "Produksi Batu Bara": {
@@ -165,7 +255,10 @@
         "Proyeksi 2027 cenderung melandai (BMI: US$125/ton) seiring meredanya gangguan pasokan LNG."
       ],
       "sumber": [
-        { "t": "Bloomberg Technoz: Harga batu bara diproyeksi menguat moderat Q1 2027", "u": "https://www.bloombergtechnoz.com/detail-news/130417/efek-rkab-ri-harga-batu-bara-diproyeksi-menguat-moderat-q1-2027/2" }
+        {
+          "t": "Bloomberg Technoz: Harga batu bara diproyeksi menguat moderat Q1 2027",
+          "u": "https://www.bloombergtechnoz.com/detail-news/130417/efek-rkab-ri-harga-batu-bara-diproyeksi-menguat-moderat-q1-2027/2"
+        }
       ]
     },
     "Konstruksi Bangunan": {
@@ -178,8 +271,14 @@
         "Merger BUMN Karya diundur ke 2027."
       ],
       "sumber": [
-        { "t": "Kontan: Prospek emiten konstruksi masih menantang", "u": "https://investasi.kontan.co.id/news/prospek-emiten-konstruksi-masih-menantang-ini-rekomendasi-analis" },
-        { "t": "Kontan: Rencana merger mundur ke 2027", "u": "https://investasi.kontan.co.id/news/rencana-merger-mundur-ke-2027-bagaimana-prospek-emiten-bumn-karya" }
+        {
+          "t": "Kontan: Prospek emiten konstruksi masih menantang",
+          "u": "https://investasi.kontan.co.id/news/prospek-emiten-konstruksi-masih-menantang-ini-rekomendasi-analis"
+        },
+        {
+          "t": "Kontan: Rencana merger mundur ke 2027",
+          "u": "https://investasi.kontan.co.id/news/rencana-merger-mundur-ke-2027-bagaimana-prospek-emiten-bumn-karya"
+        }
       ]
     },
     "Otomotif & Komponen Otomotif": {
@@ -191,7 +290,10 @@
         "Pergeseran ke kendaraan listrik dan hybrid makin cepat; hybrid naik 41,9% menjadi 81.315 unit."
       ],
       "sumber": [
-        { "t": "Kontan: Penjualan mobil 2026 tumbuh 19,2%", "u": "https://industri.kontan.co.id/news/penjualan-mobil-2026-tumbuh-192-segmen-lcgc-masih-tertekan" }
+        {
+          "t": "Kontan: Penjualan mobil 2026 tumbuh 19,2%",
+          "u": "https://industri.kontan.co.id/news/penjualan-mobil-2026-tumbuh-192-segmen-lcgc-masih-tertekan"
+        }
       ]
     },
     "Bank": {
@@ -203,8 +305,14 @@
         "NIM industri 4,29% (September 2026), turun dari 4,58%."
       ],
       "sumber": [
-        { "t": "Bisnis: Kredit bank swasta tumbuh 16,83%", "u": "https://finansial.bisnis.com/read/20261208/90/2027794/kredit-bank-swasta-tumbuh-1683-lampaui-bank-bumn-pada-oktober-2026" },
-        { "t": "Bisnis: NIM perbankan terus tergerus", "u": "https://finansial.bisnis.com/read/20261102/90/2017518/nim-perbankan-terus-tergerus-biaya-dana-jadi-tantangan" }
+        {
+          "t": "Bisnis: Kredit bank swasta tumbuh 16,83%",
+          "u": "https://finansial.bisnis.com/read/20261208/90/2027794/kredit-bank-swasta-tumbuh-1683-lampaui-bank-bumn-pada-oktober-2026"
+        },
+        {
+          "t": "Bisnis: NIM perbankan terus tergerus",
+          "u": "https://finansial.bisnis.com/read/20261102/90/2017518/nim-perbankan-terus-tergerus-biaya-dana-jadi-tantangan"
+        }
       ]
     }
   },
@@ -226,10 +334,22 @@
       ],
       "kesimpulan": "Fundamental mendukung pantulan teknikal di PRZ. Makro pasar masih menekan, jadi disiplin pada level stop tetap penting.",
       "sumber": [
-        { "t": "Bisnis: Laba bersih SMDR tumbuh di kuartal III/2026", "u": "https://market.bisnis.com/read/20261101/192/2017329/laba-bersih-smdr-tumbuh-13-di-kuartal-iii2026-pesan-5-kapal-baru" },
-        { "t": "Kontan: Permintaan kapal melampaui kapasitas, SMDR siapkan kapal baru", "u": "https://industri.kontan.co.id/news/permintaan-kapal-melampaui-kapasitas-samudera-indonesia-smdr-siapkan-9-kapal-baru" },
-        { "t": "Kontan: SMDR bidik peluang logistik darat", "u": "https://industri.kontan.co.id/news/samudera-indonesia-smdr-bidik-peluang-logistik-darat-utilisasi-armada-truk-penuh" },
-        { "t": "Kontan: Laba bersih SMDR turun 35% pada kuartal I-2026", "u": "https://industri.kontan.co.id/news/laba-bersih-samudera-smdr-turun-35-pada-kuartal-i-2026-ini-penyebabnya" }
+        {
+          "t": "Bisnis: Laba bersih SMDR tumbuh di kuartal III/2026",
+          "u": "https://market.bisnis.com/read/20261101/192/2017329/laba-bersih-smdr-tumbuh-13-di-kuartal-iii2026-pesan-5-kapal-baru"
+        },
+        {
+          "t": "Kontan: Permintaan kapal melampaui kapasitas, SMDR siapkan kapal baru",
+          "u": "https://industri.kontan.co.id/news/permintaan-kapal-melampaui-kapasitas-samudera-indonesia-smdr-siapkan-9-kapal-baru"
+        },
+        {
+          "t": "Kontan: SMDR bidik peluang logistik darat",
+          "u": "https://industri.kontan.co.id/news/samudera-indonesia-smdr-bidik-peluang-logistik-darat-utilisasi-armada-truk-penuh"
+        },
+        {
+          "t": "Kontan: Laba bersih SMDR turun 35% pada kuartal I-2026",
+          "u": "https://industri.kontan.co.id/news/laba-bersih-samudera-smdr-turun-35-pada-kuartal-i-2026-ini-penyebabnya"
+        }
       ]
     },
     "STAA": {
@@ -250,10 +370,62 @@
       ],
       "kesimpulan": "Tesis industri mendukung untuk jangka menengah, tetapi katalis jangka pendek lemah. Pantulan di PRZ lebih bersifat teknikal; laporan kuartal III 2026 belum tercakup di sini.",
       "sumber": [
-        { "t": "Kontan: STAA catat produksi TBS dan kinerja semester I 2026", "u": "https://investasi.kontan.co.id/news/sumber-tani-agung-staa-catat-produksi-tbs-478244-ton-per-semester-i-2026" },
-        { "t": "Kontan: Laba STAA turun saat pendapatan naik 49%, begini rekomendasinya", "u": "https://investasi.kontan.co.id/news/laba-sumber-tani-staa-turun-saat-pendapatan-naik-49-begini-rekomendasinya" },
-        { "t": "Kontan Insight: DSI bakal pungut biaya layanan ekspor sawit", "u": "https://insight.kontan.co.id/news/dsi-bakal-pungut-biaya-layanan-ekspor-sawit-dan-turunannya-laba-emiten-menciut" },
-        { "t": "Kontan: Produksi TBS turun, pendapatan STAA melonjak 49%", "u": "https://investasi.kontan.co.id/news/produksi-tbs-turun-pendapatan-staa-justru-melonjak-49-pada-kuartal-i-2026" }
+        {
+          "t": "Kontan: STAA catat produksi TBS dan kinerja semester I 2026",
+          "u": "https://investasi.kontan.co.id/news/sumber-tani-agung-staa-catat-produksi-tbs-478244-ton-per-semester-i-2026"
+        },
+        {
+          "t": "Kontan: Laba STAA turun saat pendapatan naik 49%, begini rekomendasinya",
+          "u": "https://investasi.kontan.co.id/news/laba-sumber-tani-staa-turun-saat-pendapatan-naik-49-begini-rekomendasinya"
+        },
+        {
+          "t": "Kontan Insight: DSI bakal pungut biaya layanan ekspor sawit",
+          "u": "https://insight.kontan.co.id/news/dsi-bakal-pungut-biaya-layanan-ekspor-sawit-dan-turunannya-laba-emiten-menciut"
+        },
+        {
+          "t": "Kontan: Produksi TBS turun, pendapatan STAA melonjak 49%",
+          "u": "https://investasi.kontan.co.id/news/produksi-tbs-turun-pendapatan-staa-justru-melonjak-49-pada-kuartal-i-2026"
+        }
+      ]
+    },
+    "BBYB": {
+      "nama": "Bank Neo Commerce",
+      "sikap": "campuran",
+      "industri": "Bank digital (kredit konsumer ritel)",
+      "ringkas": "Pendapatan bunga bersih naik tiap kuartal dan rasio CASA membaik, tetapi laba masih turun dan bank kecil paling rentan terhadap biaya dana yang naik.",
+      "poin": [
+        "Laba bersih Januari–September 2026 Rp430,98 miliar, turun 7,12% yoy dari Rp464 miliar.",
+        "Pendapatan bunga bersih Rp1,69 triliun dan naik berurutan tiap kuartal: Rp548,14 miliar (K1), Rp562,55 miliar (K2), Rp576,04 miliar (K3).",
+        "Rasio CASA naik ke 33,05% dari 28,40% setahun sebelumnya; fee based income tumbuh 5,67% menjadi Rp90,55 miliar.",
+        "Kredit Rp6,73 triliun disalurkan selektif dengan mengutamakan kualitas debitur ketimbang pertumbuhan."
+      ],
+      "risiko": [
+        "Manajemen menyebut tekanan likuiditas dan persaingan penghimpunan dana; kenaikan BI-Rate ke 6,25% memperberat biaya dana bank kecil.",
+        "Kredit konsumer digital lebih sensitif terhadap pelemahan daya beli.",
+        "Kepemimpinan masih dijabat Pejabat Sementara (Pjs) Direktur Utama."
+      ],
+      "kesimpulan": "Tren NII dan CASA memberi dasar untuk pantulan teknikal di PRZ, tetapi makro (suku bunga naik) dan sektor bank sedang menekan. Sinyalnya hidden bullish divergence, jadi anggap sebagai pantulan jangka pendek dan disiplin pada stop.",
+      "sumber": [
+        {
+          "t": "Bisnis: BBYB catat laba bersih Rp430,98 miliar hingga September 2026",
+          "u": "https://finansial.bisnis.com/read/20261103/90/2017925/bank-neo-commerce-bbyb-catat-laba-bersih-rp43098-miliar-hingga-september-2026"
+        },
+        {
+          "t": "Kontan: Laba Bank Neo susut 7,12% pada kuartal III-2026",
+          "u": "https://keuangan.kontan.co.id/news/laba-bank-neo-bbyb-susut-712-jadi-rp-430-miliar-pada-kuartal-iii-2026"
+        },
+        {
+          "t": "IDX Channel: BBYB cetak laba Rp430,98 miliar",
+          "u": "https://www.rctiplus.com/news/detail/ekonomi/5508237/bank-neo-commerce--bbyb--cetak-laba-rp430-98-miliar-hingga-september-2026"
+        },
+        {
+          "t": "KabarBursa: Kredit BBYB Rp6,73 triliun",
+          "u": "https://www.kabarbursa.com/market-hari-ini/bank-neo-commerce-bbyb-cetak-laba-rp43098-miliar-hingga-september-2026"
+        },
+        {
+          "t": "Bisnis: Siasat BBYB memacu pertumbuhan bisnis",
+          "u": "https://finansial.bisnis.com/read/20261123/90/2023677/siasat-bank-neo-commerce-bbyb-memacu-pertumbuhan-bisnis"
+        }
       ]
     }
   }
