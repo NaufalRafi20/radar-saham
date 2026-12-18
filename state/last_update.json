@@ -1,6 +1,6 @@
 {
- "waktu": "2026-12-18T06:06:50.444Z",
- "candleTerakhir": "2026-12-17",
+ "waktu": "2026-12-18T15:57:30.700Z",
+ "candleTerakhir": "2026-12-18",
  "yahooGagal": {
   "1d": 28,
   "1wk": 28,
@@ -9,11 +9,53 @@
  },
  "tradeIdea": [
   {
+   "kode": "TOTL",
+   "pola": "Gartley",
+   "skor": 84,
+   "harga": 1100,
+   "ubah": 1.38,
+   "prz": [
+    1096.8,
+    1132.8
+   ],
+   "stop": 1060.8,
+   "target1": 1309.2,
+   "target2": 1450.8,
+   "rr": [
+    5.34,
+    8.95
+   ],
+   "divergensi": [
+    "div"
+   ]
+  },
+  {
+   "kode": "BBYB",
+   "pola": "Gartley",
+   "skor": 83,
+   "harga": 149,
+   "ubah": 0.68,
+   "prz": [
+    148.45,
+    151.2
+   ],
+   "stop": 145.7,
+   "target1": 164.57,
+   "target2": 175.43,
+   "rr": [
+    4.72,
+    8.01
+   ],
+   "divergensi": [
+    "hdiv"
+   ]
+  },
+  {
    "kode": "SMDR",
    "pola": "Gartley",
    "skor": 80,
-   "harga": 298,
-   "ubah": -0.67,
+   "harga": 300,
+   "ubah": 0.67,
    "prz": [
     285.21,
     294.16
@@ -22,8 +64,8 @@
    "target1": 347.48,
    "target2": 380.52,
    "rr": [
-    2.25,
-    3.75
+    1.98,
+    3.36
    ],
    "divergensi": [
     "div"
@@ -39,9 +81,9 @@
     161.77,
     170.92
    ],
-   "harga": 164,
-   "ubah": -4.65,
-   "titikD": "2026-12-17"
+   "harga": 168,
+   "ubah": 2.44,
+   "titikD": "2026-12-18"
   },
   {
    "kode": "ADMR",
@@ -52,20 +94,20 @@
     1088.8
    ],
    "harga": 1030,
-   "ubah": -0.48,
+   "ubah": 0,
    "titikD": "2026-12-16"
   },
   {
-   "kode": "AEGS",
-   "arah": "bullish",
-   "pola": "Gartley",
+   "kode": "AMMN",
+   "arah": "bearish",
+   "pola": "Cypher",
    "prz": [
-    36.8,
-    37.8
+    3858.4,
+    3912.9
    ],
-   "harga": 38,
-   "ubah": -2.56,
-   "titikD": "2026-12-17"
+   "harga": 3750,
+   "ubah": 1.9,
+   "titikD": "2026-12-08"
   },
   {
    "kode": "AYLS",
@@ -75,20 +117,20 @@
     118.93,
     126.28
    ],
-   "harga": 129,
-   "ubah": -4.44,
+   "harga": 130,
+   "ubah": 0.78,
    "titikD": "2026-12-17"
   },
   {
-   "kode": "BBHI",
+   "kode": "BBYB",
    "arah": "bullish",
-   "pola": "Butterfly",
+   "pola": "Gartley",
    "prz": [
-    465.2,
-    499.4
+    148.45,
+    151.2
    ],
-   "harga": 500,
-   "ubah": -3.85,
+   "harga": 149,
+   "ubah": 0.68,
    "titikD": "2026-12-17"
   },
   {
@@ -99,21 +141,9 @@
     100.26,
     108.72
    ],
-   "harga": 109,
-   "ubah": -4.39,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "BNGA",
-   "arah": "bullish",
-   "pola": "Bat",
-   "prz": [
-    1462.05,
-    1474.3
-   ],
-   "harga": 1475,
-   "ubah": -4.22,
-   "titikD": "2026-12-17"
+   "harga": 102,
+   "ubah": -6.42,
+   "titikD": "2026-12-18"
   },
   {
    "kode": "HADE",
@@ -123,33 +153,21 @@
     13.9,
     14.8
    ],
-   "harga": 15,
-   "ubah": 7.14,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "INDR",
-   "arah": "bullish",
-   "pola": "Gartley",
-   "prz": [
-    2152.3,
-    2210.8
-   ],
-   "harga": 2240,
+   "harga": 14,
    "ubah": -6.67,
-   "titikD": "2026-12-17"
+   "titikD": "2026-12-18"
   },
   {
-   "kode": "INDS",
-   "arah": "bullish",
-   "pola": "Gartley",
+   "kode": "ITMG",
+   "arah": "bearish",
+   "pola": "Cypher",
    "prz": [
-    200.16,
-    203.36
+    25370,
+    25501.25
    ],
-   "harga": 206,
-   "ubah": -0.96,
-   "titikD": "2026-12-17"
+   "harga": 24875,
+   "ubah": -0.3,
+   "titikD": "2026-12-01"
   },
   {
    "kode": "JKON",
@@ -159,9 +177,21 @@
     68.42,
     69.32
    ],
-   "harga": 70,
-   "ubah": 1.45,
+   "harga": 69,
+   "ubah": -1.43,
    "titikD": "2026-12-17"
+  },
+  {
+   "kode": "KKGI",
+   "arah": "bearish",
+   "pola": "Gartley",
+   "prz": [
+    347.92,
+    357.52
+   ],
+   "harga": 342,
+   "ubah": 3.01,
+   "titikD": "2026-12-03"
   },
   {
    "kode": "MHKI",
@@ -171,32 +201,8 @@
     93.65,
     95.4
    ],
-   "harga": 94,
-   "ubah": 0,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "PNBN",
-   "arah": "bullish",
-   "pola": "Gartley",
-   "prz": [
-    714.7,
-    721.2
-   ],
-   "harga": 725,
-   "ubah": -2.03,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "SHIP",
-   "arah": "bullish",
-   "pola": "Gartley",
-   "prz": [
-    1599.95,
-    1680.2
-   ],
-   "harga": 1610,
-   "ubah": -6.94,
+   "harga": 95,
+   "ubah": 1.06,
    "titikD": "2026-12-17"
   },
   {
@@ -207,33 +213,9 @@
     285.21,
     294.16
    ],
-   "harga": 298,
-   "ubah": -0.67,
+   "harga": 300,
+   "ubah": 0.67,
    "titikD": "2026-12-15"
-  },
-  {
-   "kode": "STAA",
-   "arah": "bullish",
-   "pola": "Butterfly",
-   "prz": [
-    922.5,
-    945
-   ],
-   "harga": 950,
-   "ubah": 1.06,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "TALF",
-   "arah": "bullish",
-   "pola": "Cypher",
-   "prz": [
-    555.61,
-    576.56
-   ],
-   "harga": 570,
-   "ubah": -6.56,
-   "titikD": "2026-12-16"
   },
   {
    "kode": "TFCO",
@@ -243,21 +225,21 @@
     1032.05,
     1091.8
    ],
-   "harga": 1105,
-   "ubah": 15.1,
+   "harga": 1070,
+   "ubah": -3.17,
    "titikD": "2026-11-30"
   },
   {
-   "kode": "UNTR",
-   "arah": "bearish",
+   "kode": "TOTL",
+   "arah": "bullish",
    "pola": "Gartley",
    "prz": [
-    25582,
-    25773.25
+    1096.8,
+    1132.8
    ],
-   "harga": 24850,
-   "ubah": 0.1,
-   "titikD": "2026-12-11"
+   "harga": 1100,
+   "ubah": 1.38,
+   "titikD": "2026-12-17"
   }
  ]
 }
