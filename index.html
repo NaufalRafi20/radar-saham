@@ -43,6 +43,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+body { margin: 0; }
 body { background: var(--bg); color: var(--fg); font-family: var(--f); font-size: 14px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -77,13 +78,21 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (min-width: 960px) {
   .topnav { display: flex; }
   .tabbar { display: none; }
-  .shell { padding-bottom: 24px; display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 0; align-items: start; }
+  /* Lebar penuh seperti situs pada umumnya: tidak ada batas 1280px, hanya gutter 24px */
+  .top-in, .shell { max-width: none; }
+  .top-in { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .search { max-width: 520px; }
+  .shell { padding-bottom: 24px; display: grid; grid-template-columns: clamp(380px, 27vw, 500px) minmax(0, 1fr); gap: 0; align-items: start; }
+  .shell > .view { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: 20px; }
   .shell.full { grid-template-columns: minmax(0, 1fr); }
   .shell > .view { grid-column: 1; }
-  .shell.full > .view { max-width: 920px; width: 100%; margin: 0 auto; }
+  .shell.full > .view { max-width: 1240px; width: 100%; margin: 0 auto; padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .detail { grid-column: 2; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 58px); max-height: calc(100vh - 70px); overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface); }
   .detail .dback { display: none; }
+  .detail { padding-right: max(8px, env(safe-area-inset-right, 0px)); }
 }
+@media (min-width: 960px) and (min-height: 760px) { #cPrice { height: clamp(320px, 42vh, 520px); } #cRsi { height: 130px; } #cMacd { height: 120px; } }
+@media (min-width: 1400px) { .detail .kv { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Kartu ringkasan */
 .hero { background: var(--surface); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
