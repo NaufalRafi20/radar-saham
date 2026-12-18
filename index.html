@@ -71,7 +71,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .shell { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px); }
 .view { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .tabbar a { height: var(--tabbar-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 600; }
 .tabbar a[aria-current="page"] { color: var(--accent); }
 
@@ -90,7 +90,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .detail { grid-column: 2; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 58px); max-height: calc(100vh - 70px); overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface); }
   .detail .dback { display: none; }
   .detail { padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  /* Menu IHSG: grafik indeks memakai seluruh lebar */
+  .shell.ihsg { grid-template-columns: minmax(0, 1fr); }
+  .shell.ihsg > .detail { grid-column: 1; position: static; max-height: none; overflow: visible; border-left: 0; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 }
+.detail.idx .dback, .detail.idx #dStar { display: none; }
+.idxmark { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+.idxmark svg { width: 22px; height: 22px; }
 @media (min-width: 960px) and (min-height: 760px) { #cPrice { height: clamp(320px, 42vh, 520px); } #cRsi { height: 130px; } #cMacd { height: 120px; } }
 @media (min-width: 1400px) { .detail .kv { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -297,6 +303,9 @@ body:has(.chartwrap.fs) #detail { z-index: 1000; }
 @media (max-width: 959px) {
   .detail { position: fixed; inset: 0; z-index: 40; overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); }
   .detail:not(.open) { display: none; }
+  .detail.idx { position: static; z-index: auto; overflow: visible; padding-top: 0; }
+  .detail.idx:not(.open) { display: block; }
+  .detail.idx .dhead { position: static; }
   .detail .dhead { top: 0; }
 }
 
@@ -388,6 +397,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
       <button type="button" class="iconbtn reload" id="btnReload" aria-label="Muat ulang data" title="Muat ulang data"><svg class="i"><use href="#i-reload"/></svg></button>
       <nav class="topnav" aria-label="Menu utama">
         <a href="#sinyal" data-tab="sinyal">Sinyal</a>
+        <a href="#ihsg" data-tab="ihsg">IHSG</a>
         <a href="#watchlist" data-tab="watchlist">Watchlist</a>
         <a href="#data" data-tab="data">Data</a>
         <a href="#panduan" data-tab="panduan">Panduan</a>
@@ -412,6 +422,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
       <div class="coverage" id="coverage" hidden></div>
     </section>
 
+    <section class="view" id="v-ihsg" hidden></section>
     <section class="view" id="v-watchlist" hidden>
       <div class="listhead"><span class="t">Watchlist</span><span class="muted" id="wlCount"></span></div>
       <div class="list" id="wlList"></div>
@@ -494,6 +505,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
 
   <nav class="tabbar" aria-label="Menu utama">
     <a href="#sinyal" data-tab="sinyal"><svg class="i"><use href="#i-radar"/></svg>Sinyal</a>
+    <a href="#ihsg" data-tab="ihsg"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>IHSG</a>
     <a href="#watchlist" data-tab="watchlist"><svg class="i"><use href="#i-star"/></svg>Watchlist</a>
     <a href="#data" data-tab="data"><svg class="i"><use href="#i-data"/></svg>Data</a>
     <a href="#panduan" data-tab="panduan"><svg class="i"><use href="#i-book"/></svg>Panduan</a>
@@ -1319,6 +1331,7 @@ function runScreen() {
     return;
   }
   for (const [t, s] of Object.entries(state.data.series)) {
+    if (t === IDX_T) continue;
     const n = s.c.length;
     const chg = n > 1 ? (s.c[n - 1] / s.c[n - 2] - 1) * 100 : null;
     const chgAbs = n > 1 ? s.c[n - 1] - s.c[n - 2] : null;
@@ -1597,6 +1610,7 @@ function to4h(s) {
   return out;
 }
 async function getTF(t, k) {
+  if (t === IDX_T) { await loadIHSG(); return IH && IH[k] || null; }
   if (k === '1d') { if (state.data.series[t]) return state.data.series[t]; if (!state.data.summary) return null; await loadBucket('1d', bucketOf(t)); return state.data.series[t] || null; }
   if (state.data.summary) { const src = TF_BY[k].src || k; const key0 = src + ':' + t; if (!tfCache.has(key0)) await loadBucket(src, bucketOf(t)); const base = tfCache.get(key0); if (!base) return null; if (k === '4h') { if (!tfCache.has('4h:' + t)) tfCache.set('4h:' + t, to4h(base)); return tfCache.get('4h:' + t); } return base; }
   const key = k + ':' + t;
@@ -1621,12 +1635,46 @@ function analyzeAny(s) {
   return { status: 'nodata', bars: n, close: s.c[n - 1], date: s.t[n - 1], div: {}, score: -1, touchIdx: -1, series: { e: Engine.ema(s.c, p.emaLen), r: Engine.rsi(s.c, p.rsiLen) }, rsi: Engine.rsi(s.c, p.rsiLen)[n - 1] };
 }
 
+/* ===== IHSG (menu khusus grafik indeks) ===== */
+const IDX_T = 'IHSG';
+let IH = null, ihLoading = null, ihRowCache = { ver: -1, tf: null, row: null };
+const curT = () => state.tab === 'ihsg' ? IDX_T : state.selected;
+const tvSym = (t) => t === IDX_T ? 'IDX:COMPOSITE' : 'IDX:' + t;
+function loadIHSG(force) {
+  if (force) { IH = null; ihLoading = null; ihRowCache.ver = -1; }
+  if (IH || ihLoading) return ihLoading || Promise.resolve(IH);
+  ihLoading = (async () => {
+    try {
+      const rs = await fetch('ihsg.json', { cache: 'no-cache' });
+      if (!rs.ok) throw 0;
+      const j = await rs.json(), o = { asof: j.asof };
+      for (const [k, x] of Object.entries(j.tf || {})) o[k] = decodeTF(x, k);
+      if (o['1h']) o['4h'] = to4h(o['1h']);
+      IH = o;
+    } catch { IH = { missing: true }; }
+    ihLoading = null;
+    if (state.tab === 'ihsg') { detailKey = ''; renderDetail(true); }
+    return IH;
+  })();
+  return ihLoading;
+}
+function ihsgRow() {
+  if (!IH || !IH['1d'] || !IH['1d'].c.length) return null;
+  if (ihRowCache.ver === state.ver && ihRowCache.row) return ihRowCache.row;
+  const s = IH['1d'], n = s.c.length, a = analyzeAny(s);
+  a.ticker = IDX_T;
+  if (n > 1) { a.chg = (s.c[n - 1] / s.c[n - 2] - 1) * 100; a.chgAbs = s.c[n - 1] - s.c[n - 2]; }
+  ihRowCache = { ver: state.ver, row: a };
+  return a;
+}
+const fmtIdx = (x) => x == null ? '–' : Number(x).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /* ===== Grafik layar penuh + TradingView ===== */
 const FS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const TV_INTERVAL = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1wk': 'W' };
-const tvUrl = (t) => `https://www.tradingview.com/chart/?symbol=${encodeURIComponent('IDX:' + t)}`;
+const tvUrl = (t) => `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(t))}`;
 function fsBarHtml(t, tf, rangesHtml) {
-  const nm = META && META[t] && META[t].n ? META[t].n : '';
+  const nm = t === IDX_T ? 'Indeks Harga Saham Gabungan' : META && META[t] && META[t].n ? META[t].n : '';
   return `<div class="fsbar">
     <span class="fst">${esc(t)}${nm ? `<small>${esc(nm)}</small>` : ''}</span>
     <div class="seg" role="group" aria-label="Sumber grafik"><button type="button" data-fstab="radar" aria-pressed="${FS.tab === 'radar'}">Radar</button><button type="button" data-fstab="tv" aria-pressed="${FS.tab === 'tv'}">TradingView</button></div>
@@ -1658,7 +1706,7 @@ async function mountTV(t, tf) {
   const p = state.params;
   try {
     new TradingView.widget({
-      container_id: 'tvWidget', autosize: true, symbol: 'IDX:' + t, interval: TV_INTERVAL[tf.k] || 'D',
+      container_id: 'tvWidget', autosize: true, symbol: tvSym(t), interval: TV_INTERVAL[tf.k] || 'D',
       timezone: 'Asia/Jakarta', theme: isDarkUI() ? 'dark' : 'light', style: '1', locale: 'id',
       allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: matchMedia('(min-width: 1100px)').matches, hotlist: false, calendar: false,
       save_image: true, enable_publishing: false, toolbar_bg: css('--surface'),
@@ -1693,7 +1741,7 @@ const SIKAP = { mendukung: 'Mendukung', campuran: 'Campuran', netral: 'Netral', 
 const skBadge = (k) => `<span class="sk sk-${esc(k)}">${esc(SIKAP[k] || k)}</span>`;
 async function loadTesis() {
   try { const rs = await fetch('tesis.json', { cache: 'no-cache' }); TESIS = rs.ok ? await rs.json() : null; } catch { TESIS = null; }
-  if (state.selected) { const r = state.byT[state.selected]; if (r) renderTesis(state.selected, r); }
+  const t = curT(); if (t) { const r = t === IDX_T ? ihsgRow() : state.byT[t]; if (r) renderTesis(t, r); }
 }
 function tesisLevels(t) {
   if (!TESIS) return [];
@@ -1739,37 +1787,44 @@ const FS = { on: false, tab: 'radar', native: false };
 function destroyCharts() { if (charts) { try { charts.a.remove(); charts.b.remove(); if (charts.c) charts.c.remove(); } catch {} charts = null; } }
 function renderDetail(force) {
   const box = $('detail');
-  const t = state.selected, r = t && state.byT[t];
+  const isIdx = state.tab === 'ihsg';
+  const t = curT(), r = isIdx ? ihsgRow() : t && state.byT[t];
   const wide = matchMedia('(min-width: 960px)').matches;
-  const visible = wide ? (state.tab === 'sinyal' || state.tab === 'watchlist') : !!(state.detailOpen && r);
+  const visible = isIdx || (wide ? (state.tab === 'sinyal' || state.tab === 'watchlist') : !!(state.detailOpen && r));
   box.classList.toggle('open', !!(state.detailOpen && r));
   const key = [visible, t, wide, state.ver].join('|');
   if (!force && key === detailKey) return;
   detailKey = key;
   destroyCharts();
   if (!visible) { tfToken++; box.innerHTML = ''; return; }
+  if (isIdx && !r) {
+    box.innerHTML = IH && IH.missing ? `<div class="empty" style="padding-top:60px">${icon('info')}<b>Data IHSG belum tersedia</b><span>Data IHSG ikut terbit pada pembaruan data berikutnya.</span></div>` : `<div class="cfail" style="margin:24px">Memuat data IHSG…</div>`;
+    return;
+  }
   if (!r) {
     box.innerHTML = wide ? `<div class="empty" style="padding-top:80px">${icon('radar')}<b>Pilih saham</b><span>Ketuk saham di daftar untuk melihat grafik dan rincian sinyalnya.</span></div>` : '';
     return;
   }
   const watched = state.watch.includes(t);
   const real = !/^DEMO/.test(t);
+  const pfmt = isIdx ? fmtIdx : fmtPrice;
   box.innerHTML = `
     <div class="dhead">
       <button type="button" class="iconbtn dback" id="dBack" aria-label="Kembali">${icon('back')}</button>
-      <div class="dtitle">${logo(t)}<div style="min-width:0"><b>${esc(t)}</b><small>${esc(subtitle(t))}</small></div></div>
+      <div class="dtitle">${isIdx ? `<span class="idxmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/></svg></span>` : logo(t)}<div style="min-width:0"><b>${isIdx ? 'IHSG' : esc(t)}</b><small>${isIdx ? 'Indeks Harga Saham Gabungan · Bursa Efek Indonesia' : esc(subtitle(t))}</small></div></div>
       <button type="button" class="iconbtn ${watched ? 'on' : ''}" id="dStar" aria-pressed="${watched}" aria-label="${watched ? 'Hapus dari watchlist' : 'Tambah ke watchlist'}">${icon('star')}</button>
     </div>
     <div class="dbody">
       <div class="dprice num">
-        <div class="p">${fmtPrice(r.close)}</div>
-        <div class="c ${cls(r.chg)}">${r.chgAbs == null ? '–' : (r.chgAbs > 0 ? '+' : '') + fmtPrice(r.chgAbs)} (${fmtPct(r.chg, 2)})</div>
+        <div class="p">${pfmt(r.close)}</div>
+        <div class="c ${cls(r.chg)}">${r.chgAbs == null ? '–' : (r.chgAbs > 0 ? '+' : '') + pfmt(r.chgAbs)} (${fmtPct(r.chg, 2)})</div>
         <div class="d">Penutupan ${esc(fmtDate(r.date))}${META && META[t] ? ` · ${esc(META[t].s)} › ${esc(META[t].ss)}` : ''}</div>
       </div>
       <div class="tfbar" role="group" aria-label="Timeframe grafik">${TFS.map(x => `<button type="button" data-tf="${x.k}" aria-pressed="${state.tf === x.k}" title="${esc(x.name)}">${x.label}</button>`).join('')}</div>
       <div id="tfArea" class="tfarea"></div>
       <div id="tesisArea"></div>
-      ${real ? `<div class="extlinks"><a class="btn" href="https://www.tradingview.com/chart/?symbol=IDX%3A${encodeURIComponent(t)}" target="_blank" rel="noopener">${icon('ext')}TradingView</a><a class="btn" href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}.JK" target="_blank" rel="noopener">${icon('ext')}Yahoo Finance</a></div>` : ''}
+      ${isIdx ? `<div class="extlinks"><a class="btn" href="https://www.tradingview.com/chart/?symbol=IDX%3ACOMPOSITE" target="_blank" rel="noopener">${icon('ext')}TradingView</a><a class="btn" href="https://finance.yahoo.com/quote/%5EJKSE" target="_blank" rel="noopener">${icon('ext')}Yahoo Finance</a></div>` : ''}
+      ${!isIdx && real ? `<div class="extlinks"><a class="btn" href="https://www.tradingview.com/chart/?symbol=IDX%3A${encodeURIComponent(t)}" target="_blank" rel="noopener">${icon('ext')}TradingView</a><a class="btn" href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}.JK" target="_blank" rel="noopener">${icon('ext')}Yahoo Finance</a></div>` : ''}
       <p class="disclaimer">Bukan rekomendasi beli atau jual. Konfirmasi dengan analisis Anda sendiri.</p>
     </div>`;
   renderTesis(t, r);
@@ -1780,7 +1835,7 @@ async function renderTF() {
   const area = $('tfArea'); if (!area) return;
   destroyCharts();
   const token = ++tfToken;
-  const t = state.selected, tf = TF_BY[state.tf], p = state.params;
+  const t = curT(), tf = TF_BY[state.tf], p = state.params;
   let s, r;
   if (tf.k === '1d' && state.data.series[t]) { s = state.data.series[t]; r = analyzeAny(s); }
   else {
@@ -2046,7 +2101,7 @@ function drawCharts(s, r, tf) {
 }
 
 /* ===== Rute & render ===== */
-const TABS = ['sinyal', 'watchlist', 'data', 'panduan'];
+const TABS = ['sinyal', 'ihsg', 'watchlist', 'data', 'panduan'];
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (/^s-[A-Za-z0-9]+$/.test(h)) {
@@ -2066,9 +2121,13 @@ function render() {
     const first = (state.tab === 'sinyal' ? visibleRows() : state.watch.map(t => state.byT[t]).filter(Boolean))[0];
     if (first) state.selected = first.ticker;
   }
-  for (const t of TABS) $('v-' + t).hidden = state.tab !== t;
-  $('shell').classList.toggle('full', !listTab);
-  $('detail').hidden = !listTab && !state.detailOpen;
+  const ihsgTab = state.tab === 'ihsg';
+  for (const t of TABS) $('v-' + t).hidden = state.tab !== t || ihsgTab;
+  $('shell').classList.toggle('full', !listTab && !ihsgTab);
+  $('shell').classList.toggle('ihsg', ihsgTab);
+  $('detail').classList.toggle('idx', ihsgTab);
+  $('detail').hidden = !listTab && !ihsgTab && !state.detailOpen;
+  if (ihsgTab) loadIHSG();
   document.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === state.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (state.tab === 'sinyal') renderSinyal();
   if (state.tab === 'watchlist') renderWatchlist();
@@ -2196,6 +2255,7 @@ async function reloadData(afterUpdate = false) {
     const origin = d.source || 'data.json';
     state.siteData = { d, origin };
     loadTesis();
+    loadIHSG(true);
     tfCache.clear(); loadedBuckets.clear();
     await setData(d, origin, false);
     detailKey = '';

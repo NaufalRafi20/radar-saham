@@ -95,6 +95,20 @@ async function worker(w) {
   }
 }
 await Promise.all([0, 1, 2, 3, 4].map(worker));
+// IHSG (indeks komposit, ^JKSE) untuk menu grafik IHSG
+const IH = {};
+for (const [tf, range] of TFS) {
+  for (let a = 0; a < 5 && !IH[tf]; a++) {
+    try {
+      const r = await fetch(`https://query${a % 2 + 1}.finance.yahoo.com/v8/finance/chart/%5EJKSE?range=${range}&interval=${tf}&includePrePost=false`, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+      if (r.status === 429) { await sleep(15000 * (a + 1)); continue; }
+      if (!r.ok) { await sleep(3000); continue; }
+      const e = enc(tf, await r.json()); if (e) IH[tf] = e;
+    } catch { await sleep(3000); }
+  }
+}
+Y.ihsg = IH;
+log('IHSG timeframe tersedia:', Object.keys(IH).join(', ') || 'tidak ada');
 log('Yahoo gagal per timeframe:', JSON.stringify(Object.fromEntries(Object.entries(fail).map(([k, v]) => [k, v.length]))));
 
 // Data yang gagal diambil hari ini diisi dari salinan sebelumnya (cache GitHub Actions)
@@ -103,6 +117,7 @@ if (fs.existsSync(cacheFile)) {
   const old = JSON.parse(zlib.gunzipSync(fs.readFileSync(cacheFile)));
   let filled = 0;
   for (const tf of Object.keys(fail)) for (const t of fail[tf]) if (old[tf] && old[tf][t]) { Y[tf][t] = old[tf][t]; filled++; }
+  for (const tf of ['1d', '1wk', '1h', '15m']) if (!Y.ihsg[tf] && old.ihsg && old.ihsg[tf]) { Y.ihsg[tf] = old.ihsg[tf]; filled++; }
   log('Diisi dari salinan sebelumnya:', filled);
 }
 if (Object.keys(Y['1d']).length < 500) throw new Error('Data harian Yahoo terlalu sedikit; situs tidak diperbarui.');
@@ -125,6 +140,17 @@ execFileSync('node', [P('scripts', 'build_all.js'), P('work', 'yahoo.json.gz'), 
   { stdio: 'inherit', env: { ...process.env, CUTOFF } });
 fs.copyFileSync(P('index.html'), P('site', 'index.html'));
 if (fs.existsSync(P('tesis.json'))) fs.copyFileSync(P('tesis.json'), P('site', 'tesis.json'));
+// ihsg.json: deret IHSG untuk menu IHSG (candle harian dipotong di tanggal final yang sama dengan saham)
+{
+  const out = {};
+  for (const [tf, j] of Object.entries(Y.ihsg || {})) {
+    if (tf !== '1d' || !CUTOFF) { out[tf] = j; continue; }
+    const m = cum(j.t); let n = 0;
+    for (let i = 0; i < m.length; i++) { if (new Date(m[i] * 60000).toISOString().slice(0, 10) <= CUTOFF) n = i + 1; else break; }
+    out[tf] = Object.fromEntries(['t', 'o', 'h', 'l', 'c', 'v'].map((k) => [k, j[k].slice(0, n)]));
+  }
+  fs.writeFileSync(P('site', 'ihsg.json'), JSON.stringify({ fmt: 'ihsg-v1', generated: new Date().toISOString(), symbol: '^JKSE', asof: CUTOFF, tf: out }));
+}
 // Catatan pembaruan: juga menjaga jadwal GitHub Actions tetap aktif (jadwal dimatikan bila repositori 60 hari tanpa commit)
 const SR = JSON.parse(fs.readFileSync(P('site', 'data.json'))).R;
 const ringkas = (f) => Object.entries(SR).filter(([, x]) => f(x));
