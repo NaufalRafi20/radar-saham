@@ -1651,7 +1651,7 @@ async function mountTV(t, tf) {
     new TradingView.widget({
       container_id: 'tvWidget', autosize: true, symbol: 'IDX:' + t, interval: TV_INTERVAL[tf.k] || 'D',
       timezone: 'Asia/Jakarta', theme: isDarkUI() ? 'dark' : 'light', style: '1', locale: 'id',
-      allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: true, hotlist: false, calendar: false,
+      allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: matchMedia('(min-width: 1100px)').matches, hotlist: false, calendar: false,
       save_image: true, enable_publishing: false, toolbar_bg: css('--surface'),
       studies: [
         { id: 'MAExp@tv-basicstudies', inputs: { length: p.emaLen } },
