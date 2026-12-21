@@ -1,11 +1,11 @@
 {
- "waktu": "2026-12-18T15:57:30.700Z",
+ "waktu": "2026-12-21T19:25:47.483Z",
  "candleTerakhir": "2026-12-18",
  "yahooGagal": {
-  "1d": 28,
-  "1wk": 28,
-  "1h": 60,
-  "15m": 96
+  "1d": 30,
+  "1wk": 30,
+  "1h": 62,
+  "15m": 98
  },
  "tradeIdea": [
   {
@@ -74,18 +74,6 @@
  ],
  "przArea": [
   {
-   "kode": "ADMG",
-   "arah": "bullish",
-   "pola": "Cypher",
-   "prz": [
-    161.77,
-    170.92
-   ],
-   "harga": 168,
-   "ubah": 2.44,
-   "titikD": "2026-12-18"
-  },
-  {
    "kode": "ADMR",
    "arah": "bullish",
    "pola": "Gartley",
@@ -96,6 +84,18 @@
    "harga": 1030,
    "ubah": 0,
    "titikD": "2026-12-16"
+  },
+  {
+   "kode": "ADMG",
+   "arah": "bullish",
+   "pola": "Cypher",
+   "prz": [
+    161.77,
+    170.92
+   ],
+   "harga": 168,
+   "ubah": 2.44,
+   "titikD": "2026-12-18"
   },
   {
    "kode": "AMMN",
