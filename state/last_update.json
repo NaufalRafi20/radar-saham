@@ -1,5 +1,5 @@
 {
- "waktu": "2026-12-24T16:52:12.456Z",
+ "waktu": "2026-12-25T16:51:13.381Z",
  "candleTerakhir": "2026-12-23",
  "yahooGagal": {
   "1d": 29,
@@ -32,18 +32,6 @@
  ],
  "przArea": [
   {
-   "kode": "ADMR",
-   "arah": "bullish",
-   "pola": "Gartley",
-   "prz": [
-    1007.8,
-    1088.8
-   ],
-   "harga": 1030,
-   "ubah": -0.96,
-   "titikD": "2026-12-21"
-  },
-  {
    "kode": "ADMG",
    "arah": "bullish",
    "pola": "Cypher",
@@ -53,6 +41,18 @@
    ],
    "harga": 168,
    "ubah": 0,
+   "titikD": "2026-12-21"
+  },
+  {
+   "kode": "ADMR",
+   "arah": "bullish",
+   "pola": "Gartley",
+   "prz": [
+    1007.8,
+    1088.8
+   ],
+   "harga": 1030,
+   "ubah": -0.96,
    "titikD": "2026-12-21"
   },
   {
