@@ -1,6 +1,6 @@
 {
- "waktu": "2026-12-29T17:31:37.532Z",
- "candleTerakhir": "2026-12-28",
+ "waktu": "2026-12-30T17:17:21.915Z",
+ "candleTerakhir": "2026-12-29",
  "yahooGagal": {
   "1d": 29,
   "1wk": 29,
@@ -12,8 +12,8 @@
    "kode": "SMAR",
    "pola": "Gartley",
    "skor": 75,
-   "harga": 5475,
-   "ubah": -3.95,
+   "harga": 5500,
+   "ubah": 0.46,
    "prz": [
     5111.5,
     5404
@@ -22,8 +22,29 @@
    "target1": 7099.9,
    "target2": 8150.1,
    "rr": [
-    2.48,
-    4.08
+    2.35,
+    3.89
+   ],
+   "divergensi": [
+    "div"
+   ]
+  },
+  {
+   "kode": "TPMA",
+   "pola": "Cypher",
+   "skor": 75,
+   "harga": 278,
+   "ubah": -2.8,
+   "prz": [
+    270.16,
+    273.36
+   ],
+   "stop": 267.56,
+   "target1": 285.28,
+   "target2": 294.72,
+   "rr": [
+    0.7,
+    1.6
    ],
    "divergensi": [
     "div"
@@ -32,16 +53,16 @@
  ],
  "przArea": [
   {
-   "kode": "ADMR",
+   "kode": "AADI",
    "arah": "bullish",
    "pola": "Gartley",
    "prz": [
-    1007.8,
-    1088.8
+    8125.75,
+    8422
    ],
-   "harga": 1025,
-   "ubah": -0.49,
-   "titikD": "2026-12-21"
+   "harga": 8450,
+   "ubah": -6.89,
+   "titikD": "2026-12-29"
   },
   {
    "kode": "BBHI",
@@ -51,81 +72,21 @@
     465.2,
     499.4
    ],
-   "harga": 505,
-   "ubah": -3.81,
+   "harga": 500,
+   "ubah": -0.99,
    "titikD": "2026-12-17"
   },
   {
-   "kode": "DGIK",
+   "kode": "GGRP",
    "arah": "bullish",
    "pola": "Gartley",
    "prz": [
-    139.07,
-    141.72
+    291.56,
+    297.16
    ],
-   "harga": 142,
-   "ubah": -1.39,
-   "titikD": "2026-12-28"
-  },
-  {
-   "kode": "GIAA",
-   "arah": "bullish",
-   "pola": "Bat",
-   "prz": [
-    37.35,
-    38.1
-   ],
-   "harga": 39,
-   "ubah": -2.5,
-   "titikD": "2026-12-28"
-  },
-  {
-   "kode": "ITMG",
-   "arah": "bearish",
-   "pola": "Cypher",
-   "prz": [
-    25370,
-    25501.25
-   ],
-   "harga": 24925,
-   "ubah": 0,
-   "titikD": "2026-12-01"
-  },
-  {
-   "kode": "JKON",
-   "arah": "bullish",
-   "pola": "Gartley",
-   "prz": [
-    68.42,
-    69.32
-   ],
-   "harga": 71,
-   "ubah": -2.74,
-   "titikD": "2026-12-17"
-  },
-  {
-   "kode": "KKGI",
-   "arah": "bearish",
-   "pola": "Gartley",
-   "prz": [
-    347.92,
-    357.52
-   ],
-   "harga": 346,
-   "ubah": 1.76,
-   "titikD": "2026-12-03"
-  },
-  {
-   "kode": "PLAN",
-   "arah": "bullish",
-   "pola": "Cypher",
-   "prz": [
-    50.98,
-    53.08
-   ],
-   "harga": 53,
-   "ubah": -8.62,
-   "titikD": "2026-12-28"
+   "harga": 302,
+   "ubah": -0.66,
+   "titikD": "2026-12-29"
   },
   {
    "kode": "PRDA",
@@ -135,9 +96,9 @@
     517.38,
     532.48
    ],
-   "harga": 545,
-   "ubah": 0.93,
-   "titikD": "2026-12-28"
+   "harga": 540,
+   "ubah": -0.92,
+   "titikD": "2026-12-29"
   },
   {
    "kode": "SMAR",
@@ -147,8 +108,8 @@
     5111.5,
     5404
    ],
-   "harga": 5475,
-   "ubah": -3.95,
+   "harga": 5500,
+   "ubah": 0.46,
    "titikD": "2026-12-28"
   },
   {
@@ -159,9 +120,9 @@
     285.21,
     294.16
    ],
-   "harga": 294,
-   "ubah": -1.34,
-   "titikD": "2026-12-28"
+   "harga": 292,
+   "ubah": -0.68,
+   "titikD": "2026-12-29"
   },
   {
    "kode": "SMKL",
@@ -171,8 +132,8 @@
     120.58,
     124.68
    ],
-   "harga": 125,
-   "ubah": -3.85,
+   "harga": 128,
+   "ubah": 2.4,
    "titikD": "2026-12-23"
   },
   {
@@ -183,9 +144,45 @@
     1730.4,
     1751.15
    ],
-   "harga": 1705,
-   "ubah": 0.59,
-   "titikD": "2026-12-28"
+   "harga": 1720,
+   "ubah": 0.88,
+   "titikD": "2026-12-29"
+  },
+  {
+   "kode": "TPMA",
+   "arah": "bullish",
+   "pola": "Cypher",
+   "prz": [
+    270.16,
+    273.36
+   ],
+   "harga": 278,
+   "ubah": -2.8,
+   "titikD": "2026-12-29"
+  },
+  {
+   "kode": "WIIM",
+   "arah": "bearish",
+   "pola": "Cypher",
+   "prz": [
+    1700.2,
+    1732.45
+   ],
+   "harga": 1690,
+   "ubah": 3.68,
+   "titikD": "2026-12-29"
+  },
+  {
+   "kode": "WMUU",
+   "arah": "bullish",
+   "pola": "Gartley",
+   "prz": [
+    31.97,
+    33.4
+   ],
+   "harga": 34,
+   "ubah": -5.56,
+   "titikD": "2026-12-22"
   }
  ]
 }
